@@ -11,6 +11,7 @@
     "navigation": {
         "home": "Home",
         "myPosts": "My Posts",
+        "profile": "Profile",
         "logout": "Logout",
         "login": "Login",
         "register": "Register"
@@ -129,6 +130,8 @@
             "themes": {
                 "light": "Light",
                 "dark": "Dark",
+                "anime-light": "Anime Light",
+                "anime-dark": "Anime Dark",
                 "system": "System"
             }
         },

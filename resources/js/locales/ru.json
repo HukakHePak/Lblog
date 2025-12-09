@@ -11,6 +11,7 @@
     "navigation": {
         "home": "Главная",
         "myPosts": "Мои посты",
+        "profile": "Профиль",
         "logout": "Выйти",
         "login": "Войти",
         "register": "Регистрация"
@@ -129,6 +130,8 @@
             "themes": {
                 "light": "Светлая",
                 "dark": "Темная",
+                "anime-light": "Аниме светлая",
+                "anime-dark": "Аниме темная",
                 "system": "Системная"
             }
         },

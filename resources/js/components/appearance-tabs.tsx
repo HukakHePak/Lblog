@@ -1,6 +1,6 @@
 import { Appearance, useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
-import { LucideIcon, Monitor, Moon, Sun } from 'lucide-react';
+import { LucideIcon, Monitor, Moon, Sun, Sparkles } from 'lucide-react';
 import { HTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,6 +14,8 @@ export default function AppearanceToggleTab({
     const tabs: { value: Appearance; icon: LucideIcon; label: string }[] = [
         { value: 'light', icon: Sun, label: t('settings.appearance.themes.light') },
         { value: 'dark', icon: Moon, label: t('settings.appearance.themes.dark') },
+        { value: 'anime-light', icon: Sparkles, label: t('settings.appearance.themes.anime-light') },
+        { value: 'anime-dark', icon: Sparkles, label: t('settings.appearance.themes.anime-dark') },
         { value: 'system', icon: Monitor, label: t('settings.appearance.themes.system') },
     ];
 

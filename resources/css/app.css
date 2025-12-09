@@ -141,3 +141,12 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* Custom themes with background images - removed from body */
+
+/* Anime sidebar styles */
+.anime-sidebar {
+    background-image: url('/images/ahegao-light.jpg');
+    background-repeat: repeat;
+    background-size: 500px;
+}

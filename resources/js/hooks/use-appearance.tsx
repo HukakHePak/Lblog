@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type Appearance = 'light' | 'dark' | 'system';
+export type Appearance = 'light' | 'dark' | 'system' | 'anime-light' | 'anime-dark';
 
 const prefersDark = () => {
     if (typeof window === 'undefined') {
@@ -20,11 +20,25 @@ const setCookie = (name: string, value: string, days = 365) => {
 };
 
 const applyTheme = (appearance: Appearance) => {
-    const isDark =
-        appearance === 'dark' || (appearance === 'system' && prefersDark());
+    // Remove all theme classes
+    document.documentElement.classList.remove('dark', 'anime-light', 'anime-dark');
+
+    let isDark = false;
+    if (appearance === 'dark' || appearance === 'anime-dark') {
+        isDark = true;
+    } else if (appearance === 'system') {
+        isDark = prefersDark();
+    }
 
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+
+    // Add specific theme class
+    if (appearance === 'anime-light') {
+        document.documentElement.classList.add('anime-light');
+    } else if (appearance === 'anime-dark') {
+        document.documentElement.classList.add('anime-dark');
+    }
 };
 
 const mediaQuery = () => {

@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 import { router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { LanguageInitializer } from '@/components/language-switcher';
+import { useAppearance } from '@/hooks/use-appearance';
 
 interface Post {
     id: number;
@@ -27,6 +28,7 @@ interface ShowProps {
 export default function Show({ post, backUrl, backText }: ShowProps) {
     const { t, i18n } = useTranslation();
     const { auth } = usePage<SharedData>().props;
+    const { appearance } = useAppearance();
 
     const translateCategory = (category: string) => {
         const categoryMap: Record<string, string> = {
@@ -35,10 +37,6 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
             'Хобби': t('posts.categories.hobby'),
         };
         return categoryMap[category] || category;
-    };
-
-    const handleLogout = () => {
-        router.post('/logout');
     };
 
     return (
@@ -53,13 +51,24 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
             </Head>
             <div className="min-h-screen bg-[#FDFDFC] dark:bg-[#0a0a0a] flex flex-col relative">
                 {/* Header */}
-                <header className="border-b bg-white/80 backdrop-blur-sm dark:bg-[#161615]/80">
-                    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <header className={`border-b bg-white/80 backdrop-blur-sm dark:bg-[#161615]/80 ${(appearance === 'anime-light' || appearance === 'anime-dark') ? 'relative' : ''}`} style={{ backgroundImage: 'url("/images/ahegao-light.jpg")', backgroundRepeat: 'repeat', backgroundSize: '500px' }}>
+                    {(appearance === 'anime-light' || appearance === 'anime-dark') && (
+                        <div className="absolute inset-0 bg-white/50 z-0"></div>
+                    )}
+                    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
                         <div className="flex h-16 items-center justify-between">
                             <div className="flex items-center">
-                                <h1 className="text-xl font-semibold text-[#1b1b18] dark:text-[#EDEDEC]">
-                                    Lblog
-                                </h1>
+                                {appearance === 'anime-light' || appearance === 'anime-dark' ? (
+                                    <div className="inline-flex items-center rounded-md px-3.5 py-1.5 border border-gray-300 bg-white/80 dark:border-gray-600 dark:bg-gray-800/80">
+                                        <h1 className="text-xl font-semibold text-[#1b1b18] dark:text-[#EDEDEC]">
+                                            Lblog
+                                        </h1>
+                                    </div>
+                                ) : (
+                                    <h1 className="text-xl font-semibold text-[#1b1b18] dark:text-[#EDEDEC]">
+                                        Lblog
+                                    </h1>
+                                )}
                             </div>
                             <nav className="flex items-center gap-4">
                                 {auth.user ? (
@@ -69,8 +78,10 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
                                                 {t('navigation.myPosts')}
                                             </Link>
                                         </Button>
-                                        <Button onClick={handleLogout} variant="outline">
-                                            {t('navigation.logout')}
+                                        <Button variant="outline" asChild>
+                                            <Link href="/settings/profile">
+                                                {t('navigation.profile')}
+                                            </Link>
                                         </Button>
                                     </>
                                 ) : (
@@ -93,7 +104,7 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
                 </header>
 
                 {/* Main Content */}
-                <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8 pb-16">
+                <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8 pb-20">
                     <div className="mx-auto max-w-4xl">
                         <div className="mb-6">
                             <Button asChild variant="ghost" className="mb-4">
@@ -130,7 +141,7 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
                 </main>
 
                 {/* Footer */}
-                <footer className="absolute bottom-0 left-0 right-0 text-center text-sm text-[#706f6c] dark:text-[#A1A09A] py-4 bg-[#FDFDFC] dark:bg-[#0a0a0a]">
+                <footer className="absolute bottom-0 left-0 right-0 text-center text-sm text-[#706f6c] dark:text-[#A1A09A] py-6 bg-[#FDFDFC] dark:bg-[#0a0a0a]">
                     <p>{t('welcome.copyright', { year: new Date().getFullYear() })}</p>
                 </footer>
             </div>
