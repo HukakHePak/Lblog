@@ -49,7 +49,7 @@ export default function Index({ posts }: Props) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Posts" />
 
-            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
+            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4 max-w-4xl">
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-bold">Мои посты</h1>
@@ -71,7 +71,7 @@ export default function Index({ posts }: Props) {
                     </div>
                 )}
 
-                <div className="max-w-4xl mx-auto grid gap-4">
+                <div className="max-w-4xl grid gap-4">
                     {posts.length === 0 ? (
                         <div className="text-center py-8">
                             <p className="text-muted-foreground mb-4">

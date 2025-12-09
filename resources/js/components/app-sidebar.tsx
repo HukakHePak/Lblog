@@ -22,6 +22,11 @@ const mainNavItems: NavItem[] = [
         href: home(),
         icon: LayoutGrid,
     },
+    {
+        title: 'Мои посты',
+        href: '/posts',
+        icon: BookOpen,
+    },
 ];
 
 const footerNavItems: NavItem[] = [
@@ -64,6 +69,9 @@ export function AppSidebar() {
             <SidebarFooter>
                 <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
+                <div className="p-2 text-xs text-sidebar-foreground/70 text-center">
+                    © {new Date().getFullYear()} Lblog
+                </div>
             </SidebarFooter>
         </Sidebar>
     );

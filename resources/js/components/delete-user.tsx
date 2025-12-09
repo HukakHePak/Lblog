@@ -13,6 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Form } from '@inertiajs/react';
+import { destroy } from '@/routes/profile';
 import { useRef } from 'react';
 
 export default function DeleteUser() {
@@ -53,7 +54,7 @@ export default function DeleteUser() {
                         </DialogDescription>
 
                         <Form
-                            {...ProfileController.destroy.form()}
+                            {...destroy.form()}
                             options={{
                                 preserveScroll: true,
                             }}

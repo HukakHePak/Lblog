@@ -10,11 +10,11 @@ import { ArrowLeft, Save } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'Posts',
+        title: 'Мои посты',
         href: '/posts',
     },
     {
-        title: 'Create Post',
+        title: 'Создать пост',
         href: '/posts/create',
     },
 ];
