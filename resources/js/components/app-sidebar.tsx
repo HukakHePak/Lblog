@@ -12,29 +12,33 @@ import {
 } from '@/components/ui/sidebar';
 import { home } from '@/routes';
 import { type NavItem } from '@/types';
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { BookOpen, Github, LayoutGrid, LogOut, Mail, Settings } from 'lucide-react';
 import AppLogo from './app-logo';
 import { useTranslation } from 'react-i18next';
 
 export function AppSidebar() {
     const { t } = useTranslation();
+    const page = usePage();
 
     const mainNavItems: NavItem[] = [
         {
             title: t('navigation.home'),
             href: home(),
             icon: LayoutGrid,
+            isActive: page.url === '/',
         },
         {
             title: t('navigation.myPosts'),
             href: '/posts',
             icon: BookOpen,
+            isActive: page.url.startsWith('/posts'),
         },
         {
             title: t('sidebar.settings'),
             href: '/settings/profile',
             icon: Settings,
+            isActive: page.url.startsWith('/settings'),
         },
         {
             title: t('sidebar.logout'),

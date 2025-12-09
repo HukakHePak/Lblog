@@ -139,17 +139,8 @@ export default function Profile({
 
                     <Separator />
 
-                    <HeadingSmall
-                        title={t('settings.profile.language.title')}
-                        description={t('settings.profile.language.description')}
-                    />
-
-                    <div className="flex items-center">
-                        <LanguageSwitcher />
-                    </div>
+                    <DeleteUser />
                 </div>
-
-                <DeleteUser />
             </SettingsLayout>
         </AppLayout>
     );

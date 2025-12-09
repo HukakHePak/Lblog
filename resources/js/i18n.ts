@@ -19,13 +19,16 @@ i18n
     .use(initReactI18next)
     .init({
         resources,
-        lng: 'en',
+        lng: 'en', // Start with default, will be overridden by component
         fallbackLng: 'en',
         debug: false,
 
         detection: {
-            order: ['localStorage', 'navigator', 'htmlTag'],
-            caches: ['localStorage'],
+            order: ['localStorage', 'cookie', 'navigator', 'htmlTag'],
+            lookupLocalStorage: 'i18nextLng',
+            lookupCookie: 'i18nextLng',
+            caches: ['localStorage', 'cookie'],
+            checkWhitelist: true,
         },
 
         interpolation: {

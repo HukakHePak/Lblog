@@ -131,7 +131,7 @@ export default function Index({ posts }: Props) {
                                         <Button
                                             variant="outline"
                                             size="sm"
-                                            className="text-red-600 hover:text-red-700"
+                                            className="text-red-600 dark:text-red-400"
                                             onClick={(e) => {
                                                 e.preventDefault();
                                                 e.stopPropagation();

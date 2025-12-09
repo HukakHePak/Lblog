@@ -68,12 +68,12 @@ export default function Edit({ post }: Props) {
 
                 <form onSubmit={handleSubmit} className="space-y-6 max-w-2xl">
                     <div className="space-y-2">
-                        <Label htmlFor="title">Заголовок *</Label>
+                        <Label htmlFor="title">{t('posts.title')} *</Label>
                         <Input
                             id="title"
                             value={data.title}
                             onChange={(e) => setData('title', e.target.value)}
-                            placeholder="Введите заголовок поста"
+                            placeholder={t('posts.enterTitle')}
                             required
                         />
                         {errors.title && (
@@ -82,10 +82,10 @@ export default function Edit({ post }: Props) {
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="category">Категория *</Label>
+                        <Label htmlFor="category">{t('posts.category')} *</Label>
                         <Select value={data.category} onValueChange={(value) => setData('category', value)}>
                             <SelectTrigger>
-                                <SelectValue placeholder="Выберите категорию" />
+                                <SelectValue placeholder={t('posts.selectCategory')} />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="Личное">{t('posts.categories.personal')}</SelectItem>
@@ -99,12 +99,12 @@ export default function Edit({ post }: Props) {
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="content">Текст поста *</Label>
+                        <Label htmlFor="content">{t('posts.content')} *</Label>
                         <Textarea
                             id="content"
                             value={data.content}
                             onChange={(e) => setData('content', e.target.value)}
-                            placeholder="Напишите текст вашего поста..."
+                            placeholder={t('posts.writeContent')}
                             rows={10}
                             required
                         />

@@ -7,9 +7,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { usePage } from '@inertiajs/react';
+import { type SharedData } from '@/types';
+import { useEffect } from 'react';
 
 export function LanguageSwitcher() {
     const { i18n } = useTranslation();
+    const { auth } = usePage<SharedData>().props;
 
     const languages = [
         { code: 'ru', name: 'Русский' },
@@ -18,8 +22,27 @@ export function LanguageSwitcher() {
 
     const currentLanguage = languages.find(lang => lang.code === i18n.language) || languages[0];
 
+    // Load user-specific language on mount
+    useEffect(() => {
+        if (auth?.user?.id) {
+            const userKey = `i18nextLng_${auth.user.id}`;
+            const savedLang = localStorage.getItem(userKey) || 'en';
+            if (savedLang !== i18n.language) {
+                i18n.changeLanguage(savedLang);
+            }
+        }
+    }, [auth?.user?.id, i18n]);
+
     const changeLanguage = (langCode: string) => {
-        i18n.changeLanguage(langCode);
+        i18n.changeLanguage(langCode, () => {
+            // Save to localStorage with user-specific key
+            if (auth?.user?.id) {
+                const userKey = `i18nextLng_${auth.user.id}`;
+                localStorage.setItem(userKey, langCode);
+            }
+            localStorage.setItem('i18nextLng', langCode); // Keep global key for fallback
+            document.cookie = `i18nextLng=${langCode}; path=/; max-age=31536000`; // 1 year
+        });
     };
 
     return (

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import AppearanceTabs from '@/components/appearance-tabs';
 import HeadingSmall from '@/components/heading-small';
+import { LanguageSwitcher } from '@/components/language-switcher';
 import { type BreadcrumbItem } from '@/types';
 
 import AppLayout from '@/layouts/app-layout';
@@ -30,6 +31,15 @@ export default function Appearance() {
                         description={t('settings.appearance.heading.description')}
                     />
                     <AppearanceTabs />
+
+                    <HeadingSmall
+                        title={t('settings.profile.language.title')}
+                        description={t('settings.profile.language.description')}
+                    />
+
+                    <div className="flex items-center">
+                        <LanguageSwitcher />
+                    </div>
                 </div>
             </SettingsLayout>
         </AppLayout>

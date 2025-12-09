@@ -150,5 +150,76 @@
                 "appearance": "Appearance"
             }
         }
+    },
+    "auth": {
+        "login": {
+            "title": "Log in to your account",
+            "description": "Enter your email and password below to log in",
+            "email": "Email address",
+            "password": "Password",
+            "rememberMe": "Remember me",
+            "forgotPassword": "Forgot password?",
+            "loginButton": "Log in",
+            "noAccount": "Don't have an account?",
+            "signUp": "Sign up",
+            "invalidCredentials": "Invalid login or password",
+            "invalidPassword": "Invalid password"
+        },
+        "register": {
+            "title": "Create an account",
+            "description": "Enter your details below to create your account",
+            "name": "Name",
+            "email": "Email address",
+            "password": "Password",
+            "confirmPassword": "Confirm password",
+            "createAccount": "Create account",
+            "haveAccount": "Already have an account?",
+            "logIn": "Log in"
+        },
+        "forgotPassword": {
+            "title": "Forgot password",
+            "description": "Enter your email to receive a password reset link",
+            "email": "Email address",
+            "emailResetLink": "Email password reset link",
+            "orReturnTo": "Or, return to",
+            "logIn": "log in"
+        },
+        "resetPassword": {
+            "title": "Reset password",
+            "description": "Please enter your new password below",
+            "email": "Email",
+            "password": "Password",
+            "confirmPassword": "Confirm password",
+            "resetPassword": "Reset password"
+        },
+        "twoFactor": {
+            "title": "Two-Factor Authentication",
+            "authCode": {
+                "title": "Authentication Code",
+                "description": "Enter the authentication code provided by your authenticator application.",
+                "toggleText": "login using a recovery code"
+            },
+            "recoveryCode": {
+                "title": "Recovery Code",
+                "description": "Please confirm access to your account by entering one of your emergency recovery codes.",
+                "toggleText": "login using an authentication code",
+                "placeholder": "Enter recovery code"
+            },
+            "continue": "Continue",
+            "orYouCan": "or you can"
+        },
+        "verifyEmail": {
+            "title": "Verify email",
+            "description": "Please verify your email address by clicking on the link we just emailed to you.",
+            "verificationSent": "A new verification link has been sent to the email address you provided during registration.",
+            "resendEmail": "Resend verification email",
+            "logOut": "Log out"
+        },
+        "confirmPassword": {
+            "title": "Confirm your password",
+            "description": "This is a secure area of the application. Please confirm your password before continuing.",
+            "password": "Password",
+            "confirm": "Confirm password"
+        }
     }
 }

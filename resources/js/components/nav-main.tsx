@@ -19,8 +19,6 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                         <SidebarMenuButton
                             asChild={item.href !== '#' && !item.onClick}
                             isActive={
-                                item.title === 'Home' || item.title === 'Главная' ? page.url === '/' :
-                                item.title === 'My Posts' || item.title === 'Мои посты' ? page.url === '/posts' :
                                 item.isActive !== undefined ? item.isActive : (item.href !== '#' && page.url.startsWith(
                                     resolveUrl(item.href),
                                 ))
