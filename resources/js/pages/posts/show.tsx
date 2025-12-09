@@ -1,0 +1,126 @@
+import { login, register } from '@/routes';
+import { type SharedData } from '@/types';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft } from 'lucide-react';
+import { router } from '@inertiajs/react';
+
+interface Post {
+    id: number;
+    title: string;
+    content: string;
+    category: string;
+    created_at: string;
+    user: {
+        name: string;
+    };
+}
+
+interface ShowProps {
+    post: Post;
+    backUrl: string;
+    backText: string;
+}
+
+export default function Show({ post, backUrl, backText }: ShowProps) {
+    const { auth } = usePage<SharedData>().props;
+
+    const handleLogout = () => {
+        router.post('/logout');
+    };
+
+    return (
+        <>
+            <Head title={post.title}>
+                <link rel="preconnect" href="https://fonts.bunny.net" />
+                <link
+                    href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600"
+                    rel="stylesheet"
+                />
+            </Head>
+            <div className="min-h-screen bg-[#FDFDFC] dark:bg-[#0a0a0a] flex flex-col relative">
+                {/* Header */}
+                <header className="border-b bg-white/80 backdrop-blur-sm dark:bg-[#161615]/80">
+                    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                        <div className="flex h-16 items-center justify-between">
+                            <div className="flex items-center">
+                                <h1 className="text-xl font-semibold text-[#1b1b18] dark:text-[#EDEDEC]">
+                                    Lblog
+                                </h1>
+                            </div>
+                            <nav className="flex items-center gap-4">
+                                {auth.user ? (
+                                    <>
+                                        <Button variant="outline" asChild>
+                                            <Link href="/posts">
+                                                Мои посты
+                                            </Link>
+                                        </Button>
+                                        <Button onClick={handleLogout} variant="outline">
+                                            Выйти
+                                        </Button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Button variant="ghost" asChild>
+                                            <Link href={login()}>
+                                                Войти
+                                            </Link>
+                                        </Button>
+                                        <Button asChild>
+                                            <Link href={register()}>
+                                                Регистрация
+                                            </Link>
+                                        </Button>
+                                    </>
+                                )}
+                            </nav>
+                        </div>
+                    </div>
+                </header>
+
+                {/* Main Content */}
+                <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8 pb-16">
+                    <div className="mx-auto max-w-4xl">
+                        <div className="mb-6">
+                            <Button asChild variant="ghost" className="mb-4">
+                                <Link href={backUrl}>
+                                    <ArrowLeft className="h-4 w-4 mr-2" />
+                                    {backText}
+                                </Link>
+                            </Button>
+
+                            <div className="flex items-center justify-between mb-4">
+                                <span className="text-sm text-[#706f6c] dark:text-[#A1A09A] border border-gray-300 dark:border-gray-600 px-2 py-1 rounded">
+                                    {post.category}
+                                </span>
+                                <span className="text-sm text-[#706f6c] dark:text-[#A1A09A]">
+                                    {new Date(post.created_at).toLocaleString('ru-RU', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                            </div>
+
+                            <h1 className="text-3xl font-bold text-[#1b1b18] dark:text-[#EDEDEC] mb-4">
+                                {post.title}
+                            </h1>
+
+                            <p className="text-sm text-[#706f6c] dark:text-[#A1A09A] mb-6">
+                                Автор: {post.user.name}
+                            </p>
+                        </div>
+
+                        <div className="prose prose-lg dark:prose-invert max-w-none">
+                            <div className="text-[#1b1b18] dark:text-[#EDEDEC] whitespace-pre-wrap leading-relaxed">
+                                {post.content}
+                            </div>
+                        </div>
+                    </div>
+                </main>
+
+                {/* Footer */}
+                <footer className="absolute bottom-0 left-0 right-0 text-center text-sm text-[#706f6c] dark:text-[#A1A09A] py-4 bg-[#FDFDFC] dark:bg-[#0a0a0a]">
+                    <p>© {new Date().getFullYear()} Lblog. Все права защищены.</p>
+                </footer>
+            </div>
+        </>
+    );
+}

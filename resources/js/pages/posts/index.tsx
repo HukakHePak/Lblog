@@ -1,6 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, usePage, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Plus, Edit, Trash2 } from 'lucide-react';
 import { create } from '@/routes/posts';
@@ -9,7 +9,7 @@ import { DeletePostDialog } from '@/components/delete-post-dialog';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'Posts',
+        title: 'Мои посты',
         href: '/posts',
     },
 ];
@@ -71,7 +71,7 @@ export default function Index({ posts }: Props) {
                     </div>
                 )}
 
-                <div className="grid gap-4">
+                <div className="max-w-4xl mx-auto grid gap-4">
                     {posts.length === 0 ? (
                         <div className="text-center py-8">
                             <p className="text-muted-foreground mb-4">
@@ -88,7 +88,8 @@ export default function Index({ posts }: Props) {
                         posts.map((post) => (
                             <div
                                 key={post.id}
-                                className="rounded-lg border bg-card p-6 shadow-sm"
+                                className="rounded-lg border bg-card p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                                onClick={() => router.visit(`/posts/${post.id}?from=posts`)}
                             >
                                 <div className="flex items-start justify-between">
                                     <div className="flex-1">
@@ -106,16 +107,25 @@ export default function Index({ posts }: Props) {
                                         </div>
                                     </div>
                                     <div className="flex gap-2">
-                                        <Button variant="outline" size="sm" asChild>
-                                            <Link href={`/posts/${post.id}/edit`}>
-                                                <Edit className="h-4 w-4" />
-                                            </Link>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                router.visit(`/posts/${post.id}/edit`);
+                                            }}
+                                        >
+                                            <Edit className="h-4 w-4" />
                                         </Button>
                                         <Button
                                             variant="outline"
                                             size="sm"
                                             className="text-red-600 hover:text-red-700"
-                                            onClick={() => handleDeleteClick(post)}
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                handleDeleteClick(post);
+                                            }}
                                         >
                                             <Trash2 className="h-4 w-4" />
                                         </Button>

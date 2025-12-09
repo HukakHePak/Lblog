@@ -54,8 +54,19 @@ class PostController extends Controller
     {
         $this->authorize('view', $post);
 
+        $from = request()->query('from');
+        if ($from === 'posts') {
+            $backUrl = '/posts';
+            $backText = 'Назад к постам';
+        } else {
+            $backUrl = '/';
+            $backText = 'Назад на главную';
+        }
+
         return Inertia::render('posts/show', [
             'post' => $post->load('user'),
+            'backUrl' => $backUrl,
+            'backText' => $backText,
         ]);
     }
 

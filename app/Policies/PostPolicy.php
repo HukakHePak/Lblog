@@ -21,7 +21,7 @@ class PostPolicy
      */
     public function view(User $user, Post $post): bool
     {
-        return $user->id === $post->user_id;
+        return true; // Все авторизованные пользователи могут видеть все посты
     }
 
     /**

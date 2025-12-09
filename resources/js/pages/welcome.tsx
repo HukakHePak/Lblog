@@ -28,10 +28,13 @@ export default function Welcome({
 }: WelcomeProps) {
     const { auth } = usePage<SharedData>().props;
 
-    console.log('auth.user:', auth.user); // Для отладки
-
     const handleLogout = () => {
         router.post('/logout');
+    };
+
+    const getExcerpt = (content: string, maxLength: number = 150) => {
+        if (content.length <= maxLength) return content;
+        return content.substring(0, maxLength).trim() + '...';
     };
 
     return (
@@ -43,7 +46,7 @@ export default function Welcome({
                     rel="stylesheet"
                 />
             </Head>
-            <div className="min-h-screen bg-[#FDFDFC] dark:bg-[#0a0a0a]">
+            <div className="min-h-screen bg-[#FDFDFC] dark:bg-[#0a0a0a] flex flex-col relative">
                 {/* Header */}
                 <header className="border-b bg-white/80 backdrop-blur-sm dark:bg-[#161615]/80">
                     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -61,7 +64,7 @@ export default function Welcome({
                                                 Мои посты
                                             </Link>
                                         </Button>
-                                        <Button onClick={handleLogout} variant="destructive">
+                                        <Button onClick={handleLogout} variant="outline">
                                             Выйти
                                         </Button>
                                     </>
@@ -87,7 +90,7 @@ export default function Welcome({
                 </header>
 
                 {/* Main Content */}
-                <main className="min-h-screen px-4 py-8 sm:px-6 lg:px-8">
+                <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8 pb-16">
                     {!auth.user && (
                         <div className="text-center mb-8">
                             <h1 className="text-4xl font-bold text-[#1b1b18] dark:text-[#EDEDEC] mb-4">
@@ -101,9 +104,6 @@ export default function Welcome({
 
                     {/* Posts Section */}
                     <section className="overflow-y-auto">
-                        <h2 className="text-2xl font-semibold text-[#1b1b18] dark:text-[#EDEDEC] mb-6">
-                            Последние посты
-                        </h2>
 
                         {posts.length === 0 ? (
                             <div className="text-center py-12">
@@ -119,28 +119,34 @@ export default function Welcome({
                                 )}
                             </div>
                         ) : (
-                            <div className="flex flex-col gap-6">
+                            <div className="max-w-4xl mx-auto flex flex-col gap-6">
                                 {posts.map((post) => (
-                                    <Card key={post.id} className="w-full hover:shadow-lg transition-shadow">
+                                    <Card
+                                        key={post.id}
+                                        className="w-full hover:shadow-lg transition-shadow cursor-pointer"
+                                        onClick={() => router.visit(`/posts/${post.id}?from=home`)}
+                                    >
                                         <CardHeader>
-                                            <div className="flex items-center justify-between mb-2">
-                                                <span className="text-sm text-[#706f6c] dark:text-[#A1A09A]">
-                                                    {post.category}
-                                                </span>
-                                                <span className="text-sm text-[#706f6c] dark:text-[#A1A09A]">
-                                                    {new Date(post.created_at).toLocaleDateString('ru-RU')}
-                                                </span>
-                                            </div>
-                                            <CardTitle className="text-xl">
+                                            <CardTitle className="text-xl mb-4">
                                                 {post.title}
                                             </CardTitle>
-                                            <p className="text-sm text-[#706f6c] dark:text-[#A1A09A]">
-                                                Автор: {post.user.name}
-                                            </p>
                                         </CardHeader>
                                         <CardContent>
-                                            <div className="text-[#1b1b18] dark:text-[#EDEDEC] whitespace-pre-wrap">
-                                                {post.content}
+                                            <div className="text-[#1b1b18] dark:text-[#EDEDEC] whitespace-pre-wrap mb-4">
+                                                {getExcerpt(post.content)}
+                                            </div>
+                                            <div className="flex items-center justify-between text-sm text-[#706f6c] dark:text-[#A1A09A]">
+                                                <span>
+                                                    Автор: {post.user.name}
+                                                </span>
+                                                <div className="flex items-center gap-4">
+                                                    <span className="border border-gray-300 dark:border-gray-600 px-2 py-1 rounded">
+                                                        {post.category}
+                                                    </span>
+                                                    <span>
+                                                        {new Date(post.created_at).toLocaleDateString('ru-RU')}
+                                                    </span>
+                                                </div>
                                             </div>
                                         </CardContent>
                                     </Card>
@@ -149,6 +155,11 @@ export default function Welcome({
                         )}
                     </section>
                 </main>
+
+                {/* Footer */}
+                <footer className="absolute bottom-0 left-0 right-0 text-center text-sm text-[#706f6c] dark:text-[#A1A09A] py-4 bg-[#FDFDFC] dark:bg-[#0a0a0a]">
+                    <p>© {new Date().getFullYear()} Lblog. Все права защищены.</p>
+                </footer>
             </div>
         </>
     );
