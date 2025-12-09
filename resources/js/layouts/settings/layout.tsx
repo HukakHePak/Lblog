@@ -56,10 +56,9 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         {sidebarNavItems.map((item, index) => (
                             <Button
                                 key={`${resolveUrl(item.href)}-${index}`}
-                                size="sm"
                                 variant="ghost"
                                 asChild
-                                className={cn('w-full justify-start', {
+                                className={cn('w-full justify-start whitespace-normal h-auto py-2', {
                                     'bg-muted': isSameUrl(
                                         currentPath,
                                         item.href,

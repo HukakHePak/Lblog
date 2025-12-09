@@ -30,6 +30,13 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
     const { auth } = usePage<SharedData>().props;
     const { appearance } = useAppearance();
 
+    const getHeaderBackground = () => {
+        if (appearance === 'anime-light' || appearance === 'anime-dark') {
+            return 'url("/images/ahegao-light.jpg")';
+        }
+        return 'none';
+    };
+
     const translateCategory = (category: string) => {
         const categoryMap: Record<string, string> = {
             'Личное': t('posts.categories.personal'),
@@ -51,7 +58,7 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
             </Head>
             <div className="min-h-screen bg-[#FDFDFC] dark:bg-[#0a0a0a] flex flex-col relative">
                 {/* Header */}
-                <header className={`border-b bg-white/80 backdrop-blur-sm dark:bg-[#161615]/80 ${(appearance === 'anime-light' || appearance === 'anime-dark') ? 'relative' : ''}`} style={{ backgroundImage: 'url("/images/ahegao-light.jpg")', backgroundRepeat: 'repeat', backgroundSize: '500px' }}>
+                <header className={`border-b bg-white/80 backdrop-blur-sm dark:bg-[#161615]/80 ${(appearance === 'anime-light' || appearance === 'anime-dark') ? 'relative' : ''}`} style={{ backgroundImage: getHeaderBackground(), backgroundRepeat: 'repeat', backgroundSize: '500px' }}>
                     {(appearance === 'anime-light' || appearance === 'anime-dark') && (
                         <div className="absolute inset-0 bg-white/50 z-0"></div>
                     )}

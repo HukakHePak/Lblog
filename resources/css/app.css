@@ -145,7 +145,7 @@
 /* Custom themes with background images - removed from body */
 
 /* Anime sidebar styles */
-.anime-sidebar {
+.anime-light .anime-sidebar, .anime-dark .anime-sidebar {
     background: none !important;
     background-color: transparent !important;
     background-image: url('/images/ahegao-light.jpg') !important;

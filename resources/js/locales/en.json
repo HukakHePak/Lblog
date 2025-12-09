@@ -154,7 +154,7 @@
             "nav": {
                 "profile": "Profile",
                 "password": "Password",
-                "twoFactor": "Two-Factor Auth",
+                "twoFactor": "Two-Factor Authentication",
                 "appearance": "Appearance"
             }
         }
