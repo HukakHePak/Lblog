@@ -125,6 +125,11 @@
             "heading": {
                 "title": "Appearance settings",
                 "description": "Update your account's appearance settings"
+            },
+            "themes": {
+                "light": "Light",
+                "dark": "Dark",
+                "system": "System"
             }
         },
         "deleteUser": {

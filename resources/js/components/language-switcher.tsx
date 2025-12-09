@@ -11,6 +11,30 @@ import { usePage } from '@inertiajs/react';
 import { type SharedData } from '@/types';
 import { useEffect } from 'react';
 
+// Global language initializer component
+export function LanguageInitializer() {
+    const { i18n } = useTranslation();
+    const { auth } = usePage<SharedData>().props;
+
+    useEffect(() => {
+        if (auth?.user?.id) {
+            const userKey = `i18nextLng_${auth.user.id}`;
+            const savedLang = localStorage.getItem(userKey);
+            if (savedLang && savedLang !== i18n.language) {
+                i18n.changeLanguage(savedLang);
+            }
+        } else {
+            // For non-authenticated users, use global language
+            const globalLang = localStorage.getItem('i18nextLng') || 'en';
+            if (globalLang !== i18n.language) {
+                i18n.changeLanguage(globalLang);
+            }
+        }
+    }, [auth?.user?.id, i18n]);
+
+    return null; // This component doesn't render anything
+}
+
 export function LanguageSwitcher() {
     const { i18n } = useTranslation();
     const { auth } = usePage<SharedData>().props;
@@ -21,17 +45,6 @@ export function LanguageSwitcher() {
     ];
 
     const currentLanguage = languages.find(lang => lang.code === i18n.language) || languages[0];
-
-    // Load user-specific language on mount
-    useEffect(() => {
-        if (auth?.user?.id) {
-            const userKey = `i18nextLng_${auth.user.id}`;
-            const savedLang = localStorage.getItem(userKey) || 'en';
-            if (savedLang !== i18n.language) {
-                i18n.changeLanguage(savedLang);
-            }
-        }
-    }, [auth?.user?.id, i18n]);
 
     const changeLanguage = (langCode: string) => {
         i18n.changeLanguage(langCode, () => {

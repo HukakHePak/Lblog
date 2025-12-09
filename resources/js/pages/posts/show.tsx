@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
+import { LanguageInitializer } from '@/components/language-switcher';
 
 interface Post {
     id: number;
@@ -42,6 +43,7 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
 
     return (
         <>
+            <LanguageInitializer />
             <Head title={post.title}>
                 <link rel="preconnect" href="https://fonts.bunny.net" />
                 <link

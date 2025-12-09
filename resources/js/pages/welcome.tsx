@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
+import { LanguageInitializer } from '@/components/language-switcher';
 
 interface Post {
     id: number;
@@ -50,6 +51,7 @@ export default function Welcome({
 
     return (
         <>
+            <LanguageInitializer />
             <Head title="Welcome">
                 <link rel="preconnect" href="https://fonts.bunny.net" />
                 <link
