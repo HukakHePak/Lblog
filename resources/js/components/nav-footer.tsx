@@ -6,7 +6,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { resolveUrl } from '@/lib/utils';
+import { resolveUrl, cn } from '@/lib/utils';
 import { type NavItem } from '@/types';
 import { type ComponentPropsWithoutRef } from 'react';
 import { useState } from 'react';
@@ -31,7 +31,7 @@ export function NavFooter({
                         <SidebarMenuItem key={item.title}>
                             <SidebarMenuButton
                                 asChild
-                                className="text-neutral-600 hover:text-neutral-600 dark:text-neutral-300 dark:hover:text-neutral-100"
+                                className={cn("text-neutral-600 hover:text-neutral-600 dark:text-neutral-300 dark:hover:text-neutral-100", item.className)}
                             >
                                 {item.isGuide ? (
                                     <button

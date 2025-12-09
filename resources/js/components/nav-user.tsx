@@ -17,6 +17,7 @@ export function NavUser() {
                 <SidebarMenuButton
                     size="lg"
                     asChild
+                    className="bg-white hover:!bg-gray-100"
                 >
                     <Link href={edit()} prefetch>
                         <UserInfo user={auth.user} />
