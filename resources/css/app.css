@@ -153,8 +153,12 @@
     background-size: 500px !important;
 }
 
-.sidebar-overlay {
+.anime-light .sidebar-overlay-light {
     background-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+.anime-dark .sidebar-overlay-light {
+    background-color: rgba(0, 0, 0, 0.5) !important;
 }
 
 [data-sidebar="sidebar"] {

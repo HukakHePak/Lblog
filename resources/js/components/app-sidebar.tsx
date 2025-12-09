@@ -81,7 +81,7 @@ export function AppSidebar() {
         },
     ];
     return (
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar collapsible="icon" variant="inset" className="sidebar-overlay-light">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
