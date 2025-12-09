@@ -16,10 +16,14 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { BookOpen, Github, LayoutGrid, LogOut, Mail, Settings } from 'lucide-react';
 import AppLogo from './app-logo';
 import { useTranslation } from 'react-i18next';
+import { useAppearance } from '@/hooks/use-appearance';
 
 export function AppSidebar() {
     const { t } = useTranslation();
     const page = usePage();
+    const { appearance } = useAppearance();
+
+    const buttonClass = (appearance === 'dark' || appearance === 'anime-dark') ? "!bg-sidebar/80 hover:!bg-sidebar/90" : "!bg-white hover:!bg-gray-100";
 
     const mainNavItems: NavItem[] = [
         {
@@ -27,21 +31,21 @@ export function AppSidebar() {
             href: home(),
             icon: LayoutGrid,
             isActive: page.url === '/',
-            className: "!bg-white hover:!bg-gray-100",
+            className: buttonClass,
         },
         {
             title: t('navigation.myPosts'),
             href: '/posts',
             icon: BookOpen,
             isActive: page.url.startsWith('/posts'),
-            className: "!bg-white hover:!bg-gray-100",
+            className: buttonClass,
         },
         {
             title: t('sidebar.settings'),
             href: '/settings/profile',
             icon: Settings,
             isActive: page.url.startsWith('/settings'),
-            className: "!bg-white hover:!bg-gray-100",
+            className: buttonClass,
         },
         {
             title: t('sidebar.logout'),
@@ -51,7 +55,7 @@ export function AppSidebar() {
                 router.post('/logout');
             },
             variant: 'destructive',
-            className: 'text-red-600 dark:text-red-400 !bg-white hover:!bg-gray-100',
+            className: (appearance === 'dark' || appearance === 'anime-dark') ? 'text-red-400 dark:text-red-300 !bg-sidebar/80 hover:!bg-sidebar/90' : 'text-red-600 dark:text-red-400 !bg-white hover:!bg-gray-100',
         },
     ];
 
@@ -60,20 +64,20 @@ export function AppSidebar() {
             title: 'GitHub',
             href: 'https://github.com/HukakHePak',
             icon: Github,
-            className: "!bg-white hover:!bg-gray-100",
+            className: buttonClass,
         },
         {
             title: t('sidebar.userGuide'),
             href: 'https://github.com/HukakHePak/Lblog/blob/main/README.md',
             icon: BookOpen,
             isGuide: true,
-            className: "!bg-white hover:!bg-gray-100",
+            className: buttonClass,
         },
         {
             title: t('sidebar.feedback'),
             href: 'mailto:valsidalvonilb@outlook.com',
             icon: Mail,
-            className: "!bg-white hover:!bg-gray-100",
+            className: buttonClass,
         },
     ];
     return (
@@ -81,7 +85,7 @@ export function AppSidebar() {
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild className="!bg-white hover:!bg-gray-100">
+                        <SidebarMenuButton size="lg" asChild className={(appearance === 'dark' || appearance === 'anime-dark') ? "!bg-sidebar/80 hover:!bg-sidebar/90" : "!bg-white hover:!bg-gray-100"}>
                             <Link href={home()} prefetch>
                                 <AppLogo />
                             </Link>
@@ -97,7 +101,7 @@ export function AppSidebar() {
 
             <SidebarFooter>
                 <NavFooter items={footerNavItems} className="mt-auto" />
-                <div className="p-2 text-xs text-sidebar-foreground/70 text-center bg-white/80 rounded">
+                <div className={`p-2 text-xs text-sidebar-foreground/70 text-center rounded ${(appearance === 'dark' || appearance === 'anime-dark') ? 'bg-sidebar/80' : 'bg-white/80'}`}>
                     {t('sidebar.copyright', { year: new Date().getFullYear() })}
                 </div>
             </SidebarFooter>

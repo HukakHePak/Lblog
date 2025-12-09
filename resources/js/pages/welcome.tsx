@@ -68,7 +68,7 @@ export default function Welcome({
                 {/* Header */}
                 <header className={`border-b bg-white/80 backdrop-blur-sm dark:bg-[#161615]/80 ${(appearance === 'anime-light' || appearance === 'anime-dark') ? 'relative' : ''}`} style={{ backgroundImage: getHeaderBackground(), backgroundRepeat: 'repeat', backgroundSize: '500px' }}>
                     {(appearance === 'anime-light' || appearance === 'anime-dark') && (
-                        <div className="absolute inset-0 bg-white/50 z-0"></div>
+                        <div className={`absolute inset-0 z-0 ${(appearance === 'dark' || appearance === 'anime-dark') ? 'bg-black/50' : 'bg-white/50'}`}></div>
                     )}
                     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
                         <div className="flex h-16 items-center justify-between">
