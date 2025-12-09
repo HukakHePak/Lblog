@@ -15,39 +15,41 @@ import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
 import { BookOpen, Github, LayoutGrid, Mail } from 'lucide-react';
 import AppLogo from './app-logo';
-
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Главная',
-        href: home(),
-        icon: LayoutGrid,
-    },
-    {
-        title: 'Мои посты',
-        href: '/posts',
-        icon: BookOpen,
-    },
-];
-
-const footerNavItems: NavItem[] = [
-    {
-        title: 'GitHub',
-        href: 'https://github.com/HukakHePak',
-        icon: Github,
-    },
-    {
-        title: 'Руководство пользователя',
-        href: 'https://github.com/HukakHePak/Lblog/blob/main/README.md',
-        icon: BookOpen,
-    },
-    {
-        title: 'Обратная связь',
-        href: 'mailto:valsidalvonilb@outlook.com',
-        icon: Mail,
-    },
-];
+import { useTranslation } from 'react-i18next';
 
 export function AppSidebar() {
+    const { t } = useTranslation();
+
+    const mainNavItems: NavItem[] = [
+        {
+            title: t('navigation.home'),
+            href: home(),
+            icon: LayoutGrid,
+        },
+        {
+            title: t('navigation.myPosts'),
+            href: '/posts',
+            icon: BookOpen,
+        },
+    ];
+
+    const footerNavItems: NavItem[] = [
+        {
+            title: 'GitHub',
+            href: 'https://github.com/HukakHePak',
+            icon: Github,
+        },
+        {
+            title: 'Руководство пользователя',
+            href: 'https://github.com/HukakHePak/Lblog/blob/main/README.md',
+            icon: BookOpen,
+        },
+        {
+            title: 'Обратная связь',
+            href: 'mailto:valsidalvonilb@outlook.com',
+            icon: Mail,
+        },
+    ];
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -70,7 +72,7 @@ export function AppSidebar() {
                 <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
                 <div className="p-2 text-xs text-sidebar-foreground/70 text-center">
-                    © {new Date().getFullYear()} Lblog
+                    {t('sidebar.copyright', { year: new Date().getFullYear() })}
                 </div>
             </SidebarFooter>
         </Sidebar>

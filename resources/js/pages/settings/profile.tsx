@@ -8,16 +8,13 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { edit, update } from '@/routes/profile';
-
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Настройки профиля',
-        href: edit().url,
-    },
-];
+import { send } from '@/routes/verification';
+import { LanguageSwitcher } from '@/components/language-switcher';
+import { useTranslation } from 'react-i18next';
 
 export default function Profile({
     mustVerifyEmail,
@@ -27,16 +24,24 @@ export default function Profile({
     status?: string;
 }) {
     const { auth } = usePage<SharedData>().props;
+    const { t } = useTranslation();
+
+    const breadcrumbs: BreadcrumbItem[] = [
+        {
+            title: t('settings.profile.breadcrumb'),
+            href: edit().url,
+        },
+    ];
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Настройки профиля" />
+            <Head title={t('settings.profile.title')} />
 
             <SettingsLayout>
                 <div className="space-y-6">
                     <HeadingSmall
-                        title="Информация профиля"
-                        description="Обновите ваше имя и email адрес"
+                        title={t('settings.profile.info.title')}
+                        description={t('settings.profile.info.description')}
                     />
 
                     <Form
@@ -49,7 +54,7 @@ export default function Profile({
                         {({ processing, recentlySuccessful, errors }) => (
                             <>
                                 <div className="grid gap-2">
-                                    <Label htmlFor="name">Name</Label>
+                                    <Label htmlFor="name">{t('settings.profile.form.name')}</Label>
 
                                     <Input
                                         id="name"
@@ -58,7 +63,7 @@ export default function Profile({
                                         name="name"
                                         required
                                         autoComplete="name"
-                                        placeholder="Full name"
+                                        placeholder={t('settings.profile.form.namePlaceholder')}
                                     />
 
                                     <InputError
@@ -68,7 +73,7 @@ export default function Profile({
                                 </div>
 
                                 <div className="grid gap-2">
-                                    <Label htmlFor="email">Email address</Label>
+                                    <Label htmlFor="email">{t('settings.profile.form.email')}</Label>
 
                                     <Input
                                         id="email"
@@ -78,7 +83,7 @@ export default function Profile({
                                         name="email"
                                         required
                                         autoComplete="username"
-                                        placeholder="Email address"
+                                        placeholder={t('settings.profile.form.emailPlaceholder')}
                                     />
 
                                     <InputError
@@ -90,25 +95,19 @@ export default function Profile({
                                 {mustVerifyEmail &&
                                     auth.user.email_verified_at === null && (
                                         <div>
-                                            <p className="-mt-4 text-sm text-muted-foreground">
-                                                Your email address is
-                                                unverified.{' '}
-                                                <Link
-                                                    href={send()}
-                                                    as="button"
-                                                    className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                                                >
-                                                    Click here to resend the
-                                                    verification email.
-                                                </Link>
-                                            </p>
-
-                                            {status ===
+                                        <p className="-mt-4 text-sm text-muted-foreground">
+                                            {t('settings.profile.form.emailUnverified')}{' '}
+                                            <Link
+                                                href={send()}
+                                                as="button"
+                                                className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                            >
+                                                {t('settings.profile.form.resendVerification')}
+                                            </Link>
+                                        </p>                                            {status ===
                                                 'verification-link-sent' && (
                                                 <div className="mt-2 text-sm font-medium text-green-600">
-                                                    A new verification link has
-                                                    been sent to your email
-                                                    address.
+                                                    {t('settings.profile.form.verificationSent')}
                                                 </div>
                                             )}
                                         </div>
@@ -119,7 +118,7 @@ export default function Profile({
                                         disabled={processing}
                                         data-test="update-profile-button"
                                     >
-                                        Save
+                                        {t('settings.profile.form.save')}
                                     </Button>
 
                                     <Transition
@@ -130,13 +129,24 @@ export default function Profile({
                                         leaveTo="opacity-0"
                                     >
                                         <p className="text-sm text-neutral-600">
-                                            Saved
+                                            {t('settings.profile.form.saved')}
                                         </p>
                                     </Transition>
                                 </div>
                             </>
                         )}
                     </Form>
+
+                    <Separator />
+
+                    <HeadingSmall
+                        title={t('settings.profile.language.title')}
+                        description={t('settings.profile.language.description')}
+                    />
+
+                    <div className="flex items-center">
+                        <LanguageSwitcher />
+                    </div>
                 </div>
 
                 <DeleteUser />

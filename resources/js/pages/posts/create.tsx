@@ -7,19 +7,10 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ArrowLeft, Save } from 'lucide-react';
-
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Мои посты',
-        href: '/posts',
-    },
-    {
-        title: 'Создать пост',
-        href: '/posts/create',
-    },
-];
+import { useTranslation } from 'react-i18next';
 
 export default function Create() {
+    const { t } = useTranslation();
     const { errors } = usePage().props;
 
     const { data, setData, post, processing } = useForm({
@@ -33,6 +24,17 @@ export default function Create() {
         post('/posts');
     };
 
+    const breadcrumbs: BreadcrumbItem[] = [
+        {
+            title: t('posts.myPosts'),
+            href: '/posts',
+        },
+        {
+            title: t('posts.createPost'),
+            href: '/posts/create',
+        },
+    ];
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Create Post" />
@@ -42,25 +44,25 @@ export default function Create() {
                     <Button variant="outline" size="sm" asChild>
                         <Link href="/posts">
                             <ArrowLeft className="mr-2 h-4 w-4" />
-                            Назад к постам
+                            {t('posts.backToPosts')}
                         </Link>
                     </Button>
                     <div>
-                        <h1 className="text-2xl font-bold">Создать пост</h1>
+                        <h1 className="text-2xl font-bold">{t('posts.createPost')}</h1>
                         <p className="text-muted-foreground">
-                            Напишите новый пост для вашего блога
+                            {t('posts.writeNewPost')}
                         </p>
                     </div>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-6 max-w-2xl">
                     <div className="space-y-2">
-                        <Label htmlFor="title">Заголовок *</Label>
+                        <Label htmlFor="title">{t('posts.title')} *</Label>
                         <Input
                             id="title"
                             value={data.title}
                             onChange={(e) => setData('title', e.target.value)}
-                            placeholder="Введите заголовок поста"
+                            placeholder={t('posts.enterTitle')}
                             required
                         />
                         {errors.title && (
@@ -69,15 +71,15 @@ export default function Create() {
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="category">Категория *</Label>
+                        <Label htmlFor="category">{t('posts.category')} *</Label>
                         <Select value={data.category} onValueChange={(value) => setData('category', value)}>
                             <SelectTrigger>
-                                <SelectValue placeholder="Выберите категорию" />
+                                <SelectValue placeholder={t('posts.selectCategory')} />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="Личное">Личное</SelectItem>
-                                <SelectItem value="Работа">Работа</SelectItem>
-                                <SelectItem value="Хобби">Хобби</SelectItem>
+                                <SelectItem value="Личное">{t('posts.categories.personal')}</SelectItem>
+                                <SelectItem value="Работа">{t('posts.categories.work')}</SelectItem>
+                                <SelectItem value="Хобби">{t('posts.categories.hobby')}</SelectItem>
                             </SelectContent>
                         </Select>
                         {errors.category && (
@@ -86,12 +88,12 @@ export default function Create() {
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="content">Текст поста *</Label>
+                        <Label htmlFor="content">{t('posts.content')} *</Label>
                         <Textarea
                             id="content"
                             value={data.content}
                             onChange={(e) => setData('content', e.target.value)}
-                            placeholder="Напишите текст вашего поста..."
+                            placeholder={t('posts.writeContent')}
                             rows={10}
                             required
                         />
@@ -103,10 +105,10 @@ export default function Create() {
                     <div className="flex gap-4">
                         <Button type="submit" disabled={processing}>
                             <Save className="mr-2 h-4 w-4" />
-                            {processing ? 'Сохранение...' : 'Создать пост'}
+                            {processing ? t('posts.saving') : t('posts.save')}
                         </Button>
                         <Button type="button" variant="outline" asChild>
-                            <Link href="/posts">Отмена</Link>
+                            <Link href="/posts">{t('posts.cancel')}</Link>
                         </Button>
                     </div>
                 </form>

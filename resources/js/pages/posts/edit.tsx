@@ -7,17 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ArrowLeft, Save } from 'lucide-react';
-
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Posts',
-        href: '/posts',
-    },
-    {
-        title: 'Edit Post',
-        href: `/posts/${post.id}/edit`,
-    },
-];
+import { useTranslation } from 'react-i18next';
 
 interface Post {
     id: number;
@@ -31,6 +21,7 @@ interface Props {
 }
 
 export default function Edit({ post }: Props) {
+    const { t } = useTranslation();
     const { errors } = usePage().props;
 
     const { data, setData, put, processing } = useForm({
@@ -44,6 +35,17 @@ export default function Edit({ post }: Props) {
         put(`/posts/${post.id}`);
     };
 
+    const breadcrumbs: BreadcrumbItem[] = [
+        {
+            title: t('posts.myPosts'),
+            href: '/posts',
+        },
+        {
+            title: t('posts.edit'),
+            href: `/posts/${post.id}/edit`,
+        },
+    ];
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={`Edit: ${post.title}`} />
@@ -53,13 +55,13 @@ export default function Edit({ post }: Props) {
                     <Button variant="outline" size="sm" asChild>
                         <Link href="/posts">
                             <ArrowLeft className="mr-2 h-4 w-4" />
-                            Назад к постам
+                            {t('posts.backToPosts')}
                         </Link>
                     </Button>
                     <div>
-                        <h1 className="text-2xl font-bold">Редактировать пост</h1>
+                        <h1 className="text-2xl font-bold">{t('posts.editPost')}</h1>
                         <p className="text-muted-foreground">
-                            Внесите изменения в ваш пост
+                            {t('posts.editDescription')}
                         </p>
                     </div>
                 </div>
@@ -86,9 +88,9 @@ export default function Edit({ post }: Props) {
                                 <SelectValue placeholder="Выберите категорию" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="Личное">Личное</SelectItem>
-                                <SelectItem value="Работа">Работа</SelectItem>
-                                <SelectItem value="Хобби">Хобби</SelectItem>
+                                <SelectItem value="Личное">{t('posts.categories.personal')}</SelectItem>
+                                <SelectItem value="Работа">{t('posts.categories.work')}</SelectItem>
+                                <SelectItem value="Хобби">{t('posts.categories.hobby')}</SelectItem>
                             </SelectContent>
                         </Select>
                         {errors.category && (
@@ -114,10 +116,10 @@ export default function Edit({ post }: Props) {
                     <div className="flex gap-4">
                         <Button type="submit" disabled={processing}>
                             <Save className="mr-2 h-4 w-4" />
-                            {processing ? 'Сохранение...' : 'Сохранить изменения'}
+                            {processing ? t('posts.saving') : t('posts.saveChanges')}
                         </Button>
                         <Button type="button" variant="outline" asChild>
-                            <Link href="/posts">Отмена</Link>
+                            <Link href="/posts">{t('posts.cancel')}</Link>
                         </Button>
                     </div>
                 </form>

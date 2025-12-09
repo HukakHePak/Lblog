@@ -4,6 +4,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 
 interface Post {
     id: number;
@@ -23,7 +24,17 @@ interface ShowProps {
 }
 
 export default function Show({ post, backUrl, backText }: ShowProps) {
+    const { t, i18n } = useTranslation();
     const { auth } = usePage<SharedData>().props;
+
+    const translateCategory = (category: string) => {
+        const categoryMap: Record<string, string> = {
+            'Личное': t('posts.categories.personal'),
+            'Работа': t('posts.categories.work'),
+            'Хобби': t('posts.categories.hobby'),
+        };
+        return categoryMap[category] || category;
+    };
 
     const handleLogout = () => {
         router.post('/logout');
@@ -53,23 +64,23 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
                                     <>
                                         <Button variant="outline" asChild>
                                             <Link href="/posts">
-                                                Мои посты
+                                                {t('navigation.myPosts')}
                                             </Link>
                                         </Button>
                                         <Button onClick={handleLogout} variant="outline">
-                                            Выйти
+                                            {t('navigation.logout')}
                                         </Button>
                                     </>
                                 ) : (
                                     <>
                                         <Button variant="ghost" asChild>
                                             <Link href={login()}>
-                                                Войти
+                                                {t('navigation.login')}
                                             </Link>
                                         </Button>
                                         <Button asChild>
                                             <Link href={register()}>
-                                                Регистрация
+                                                {t('navigation.register')}
                                             </Link>
                                         </Button>
                                     </>
@@ -92,10 +103,10 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
 
                             <div className="flex items-center justify-between mb-4">
                                 <span className="text-sm text-[#706f6c] dark:text-[#A1A09A] border border-gray-300 dark:border-gray-600 px-2 py-1 rounded">
-                                    {post.category}
+                                    {translateCategory(post.category)}
                                 </span>
                                 <span className="text-sm text-[#706f6c] dark:text-[#A1A09A]">
-                                    {new Date(post.created_at).toLocaleString('ru-RU', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                    {new Date(post.created_at).toLocaleString(i18n.language === 'ru' ? 'ru-RU' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                 </span>
                             </div>
 
@@ -104,7 +115,7 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
                             </h1>
 
                             <p className="text-sm text-[#706f6c] dark:text-[#A1A09A] mb-6">
-                                Автор: {post.user.name}
+                                {t('welcome.author')} {post.user.name}
                             </p>
                         </div>
 
@@ -118,7 +129,7 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
 
                 {/* Footer */}
                 <footer className="absolute bottom-0 left-0 right-0 text-center text-sm text-[#706f6c] dark:text-[#A1A09A] py-4 bg-[#FDFDFC] dark:bg-[#0a0a0a]">
-                    <p>© {new Date().getFullYear()} Lblog. Все права защищены.</p>
+                    <p>{t('welcome.copyright', { year: new Date().getFullYear() })}</p>
                 </footer>
             </div>
         </>

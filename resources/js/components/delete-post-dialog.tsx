@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/dialog';
 import { Trash2 } from 'lucide-react';
 import { router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 
 interface DeletePostDialogProps {
     isOpen: boolean;
@@ -18,6 +19,7 @@ interface DeletePostDialogProps {
 }
 
 export function DeletePostDialog({ isOpen, onClose, postId, postTitle }: DeletePostDialogProps) {
+    const { t } = useTranslation();
     const handleDelete = () => {
         router.delete(`/posts/${postId}`, {
             onSuccess: () => {
@@ -32,19 +34,18 @@ export function DeletePostDialog({ isOpen, onClose, postId, postTitle }: DeleteP
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <Trash2 className="h-5 w-5 text-red-500" />
-                        Удалить пост
+                        {t('posts.confirmDelete')}
                     </DialogTitle>
                     <DialogDescription>
-                        Вы уверены, что хотите удалить пост "{postTitle}"?
-                        Это действие нельзя отменить.
+                        {t('posts.deleteMessage', { title: postTitle })}
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                     <Button variant="outline" onClick={onClose}>
-                        Отмена
+                        {t('posts.cancel')}
                     </Button>
                     <Button variant="destructive" onClick={handleDelete}>
-                        Удалить
+                        {t('posts.delete')}
                     </Button>
                 </DialogFooter>
             </DialogContent>

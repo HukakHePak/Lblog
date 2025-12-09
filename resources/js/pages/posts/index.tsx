@@ -6,13 +6,7 @@ import { Plus, Edit, Trash2 } from 'lucide-react';
 import { create } from '@/routes/posts';
 import { useState } from 'react';
 import { DeletePostDialog } from '@/components/delete-post-dialog';
-
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Мои посты',
-        href: '/posts',
-    },
-];
+import { useTranslation } from 'react-i18next';
 
 interface Post {
     id: number;
@@ -28,7 +22,17 @@ interface Props {
 }
 
 export default function Index({ posts }: Props) {
+    const { t, i18n } = useTranslation();
     const { flash } = usePage().props;
+
+    const translateCategory = (category: string) => {
+        const categoryMap: Record<string, string> = {
+            'Личное': t('posts.categories.personal'),
+            'Работа': t('posts.categories.work'),
+            'Хобби': t('posts.categories.hobby'),
+        };
+        return categoryMap[category] || category;
+    };
     const [deleteDialog, setDeleteDialog] = useState<{
         isOpen: boolean;
         post: Post | null;
@@ -45,6 +49,13 @@ export default function Index({ posts }: Props) {
         setDeleteDialog({ isOpen: false, post: null });
     };
 
+    const breadcrumbs: BreadcrumbItem[] = [
+        {
+            title: t('posts.myPosts'),
+            href: '/posts',
+        },
+    ];
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Posts" />
@@ -52,15 +63,15 @@ export default function Index({ posts }: Props) {
             <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4 max-w-4xl">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold">Мои посты</h1>
+                        <h1 className="text-2xl font-bold">{t('posts.myPosts')}</h1>
                         <p className="text-muted-foreground">
-                            Управляйте своими постами в блоге
+                            {t('posts.managePosts')}
                         </p>
                     </div>
                     <Button asChild>
                         <Link href="/posts/create">
                             <Plus className="mr-2 h-4 w-4" />
-                            Создать пост
+                            {t('posts.createPost')}
                         </Link>
                     </Button>
                 </div>
@@ -75,12 +86,12 @@ export default function Index({ posts }: Props) {
                     {posts.length === 0 ? (
                         <div className="text-center py-8">
                             <p className="text-muted-foreground mb-4">
-                                У вас пока нет постов
+                                {t('posts.noPosts')}
                             </p>
                             <Button asChild>
                                 <Link href={create()}>
                                     <Plus className="mr-2 h-4 w-4" />
-                                    Создать первый пост
+                                    {t('posts.createFirstPost')}
                                 </Link>
                             </Button>
                         </div>
@@ -100,9 +111,9 @@ export default function Index({ posts }: Props) {
                                             {post.short_content}
                                         </p>
                                         <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                                            <span>Категория: {post.category}</span>
+                                            <span>{t('welcome.category')} {translateCategory(post.category)}</span>
                                             <span>
-                                                {new Date(post.created_at).toLocaleDateString('ru-RU')}
+                                                {new Date(post.created_at).toLocaleDateString(i18n.language === 'ru' ? 'ru-RU' : 'en-US')}
                                             </span>
                                         </div>
                                     </div>

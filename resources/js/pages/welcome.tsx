@@ -4,6 +4,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { router } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 
 interface Post {
     id: number;
@@ -27,6 +28,7 @@ export default function Welcome({
     posts = [],
 }: WelcomeProps) {
     const { auth } = usePage<SharedData>().props;
+    const { t, i18n } = useTranslation();
 
     const handleLogout = () => {
         router.post('/logout');
@@ -35,6 +37,15 @@ export default function Welcome({
     const getExcerpt = (content: string, maxLength: number = 150) => {
         if (content.length <= maxLength) return content;
         return content.substring(0, maxLength).trim() + '...';
+    };
+
+    const translateCategory = (category: string) => {
+        const categoryMap: Record<string, string> = {
+            'Личное': t('posts.categories.personal'),
+            'Работа': t('posts.categories.work'),
+            'Хобби': t('posts.categories.hobby'),
+        };
+        return categoryMap[category] || category;
     };
 
     return (
@@ -61,24 +72,24 @@ export default function Welcome({
                                     <>
                                         <Button variant="outline" asChild>
                                             <Link href="/posts">
-                                                Мои посты
+                                                {t('navigation.myPosts')}
                                             </Link>
                                         </Button>
                                         <Button onClick={handleLogout} variant="outline">
-                                            Выйти
+                                            {t('navigation.logout')}
                                         </Button>
                                     </>
                                 ) : (
                                     <>
                                         <Button variant="ghost" asChild>
                                             <Link href={login()}>
-                                                Войти
+                                                {t('navigation.login')}
                                             </Link>
                                         </Button>
                                         {canRegister && (
                                             <Button asChild>
                                                 <Link href={register()}>
-                                                    Регистрация
+                                                    {t('navigation.register')}
                                                 </Link>
                                             </Button>
                                         )}
@@ -94,10 +105,10 @@ export default function Welcome({
                     {!auth.user && (
                         <div className="text-center mb-8">
                             <h1 className="text-4xl font-bold text-[#1b1b18] dark:text-[#EDEDEC] mb-4">
-                                Добро пожаловать в Lblog
+                                {t('welcome.title')}
                             </h1>
                             <p className="text-lg text-[#706f6c] dark:text-[#A1A09A] max-w-2xl mx-auto">
-                                Современная платформа для ведения блога. Читайте интересные посты от наших авторов.
+                                {t('welcome.description')}
                             </p>
                         </div>
                     )}
@@ -108,12 +119,12 @@ export default function Welcome({
                         {posts.length === 0 ? (
                             <div className="text-center py-12">
                                 <p className="text-[#706f6c] dark:text-[#A1A09A] mb-4">
-                                    Пока нет опубликованных постов
+                                    {t('welcome.createAccount')}
                                 </p>
                                 {!auth.user && (
                                     <Button asChild>
                                         <Link href={register()}>
-                                            Создать аккаунт и написать первый пост
+                                            {t('navigation.register')}
                                         </Link>
                                     </Button>
                                 )}
@@ -137,14 +148,14 @@ export default function Welcome({
                                             </div>
                                             <div className="flex items-center justify-between text-sm text-[#706f6c] dark:text-[#A1A09A]">
                                                 <span>
-                                                    Автор: {post.user.name}
+                                                    {t('welcome.author')} {post.user.name}
                                                 </span>
                                                 <div className="flex items-center gap-4">
                                                     <span className="border border-gray-300 dark:border-gray-600 px-2 py-1 rounded">
-                                                        {post.category}
+                                                        {translateCategory(post.category)}
                                                     </span>
                                                     <span>
-                                                        {new Date(post.created_at).toLocaleDateString('ru-RU')}
+                                                        {new Date(post.created_at).toLocaleDateString(i18n.language === 'ru' ? 'ru-RU' : 'en-US')}
                                                     </span>
                                                 </div>
                                             </div>
@@ -158,7 +169,7 @@ export default function Welcome({
 
                 {/* Footer */}
                 <footer className="absolute bottom-0 left-0 right-0 text-center text-sm text-[#706f6c] dark:text-[#A1A09A] py-4 bg-[#FDFDFC] dark:bg-[#0a0a0a]">
-                    <p>© {new Date().getFullYear()} Lblog. Все права защищены.</p>
+                    <p>{t('welcome.copyright', { year: new Date().getFullYear() })}</p>
                 </footer>
             </div>
         </>

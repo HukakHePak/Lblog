@@ -1,0 +1,148 @@
+{
+    "welcome": {
+        "title": "Welcome to Lblog",
+        "description": "Modern blogging platform. Read interesting posts from our authors.",
+        "posts": "Posts",
+        "author": "Author:",
+        "category": "Category:",
+        "createAccount": "Create account and write first post",
+        "copyright": "© {{year}} Lblog. All rights reserved."
+    },
+    "navigation": {
+        "home": "Home",
+        "myPosts": "My Posts",
+        "logout": "Logout",
+        "login": "Login",
+        "register": "Register"
+    },
+    "posts": {
+        "myPosts": "My Posts",
+        "managePosts": "Manage your blog posts",
+        "createPost": "Create Post",
+        "writeNewPost": "Write a new post for your blog",
+        "title": "Title",
+        "category": "Category",
+        "content": "Post Content",
+        "selectCategory": "Select category",
+        "enterTitle": "Enter post title",
+        "writeContent": "Write your post content...",
+        "saving": "Saving...",
+        "save": "Create Post",
+        "editPost": "Edit Post",
+        "editDescription": "Make changes to your post",
+        "saveChanges": "Save Changes",
+        "categories": {
+            "personal": "Personal",
+            "work": "Work",
+            "hobby": "Hobby"
+        },
+        "noPosts": "You don't have any posts yet",
+        "createFirstPost": "Create your first post",
+        "backToPosts": "Back to Posts",
+        "backToHome": "Back to Home",
+        "edit": "Edit",
+        "delete": "Delete",
+        "confirmDelete": "Confirm Delete",
+        "deleteMessage": "Are you sure you want to delete the post \"{{title}}\"? This action cannot be undone.",
+        "cancel": "Cancel",
+        "save": "Save"
+    },
+    "sidebar": {
+        "platform": "Platform",
+        "settings": "Settings",
+        "logout": "Log out",
+        "copyright": "© {{year}} Lblog",
+        "userGuide": "User Guide",
+        "feedback": "Feedback"
+    },
+    "settings": {
+        "profile": {
+            "title": "Profile Settings",
+            "breadcrumb": "Profile Settings",
+            "info": {
+                "title": "Profile Information",
+                "description": "Update your name and email address"
+            },
+            "language": {
+                "title": "Language",
+                "description": "Choose your preferred language",
+                "label": "Language"
+            },
+            "form": {
+                "name": "Name",
+                "namePlaceholder": "Full name",
+                "email": "Email address",
+                "emailPlaceholder": "Email address",
+                "save": "Save",
+                "saved": "Saved",
+                "emailUnverified": "Your email address is unverified.",
+                "resendVerification": "Click here to resend the verification email.",
+                "verificationSent": "A new verification link has been sent to your email address."
+            }
+        },
+        "password": {
+            "title": "Password Settings",
+            "breadcrumb": "Password settings",
+            "heading": {
+                "title": "Update password",
+                "description": "Ensure your account is using a long, random password to stay secure"
+            },
+            "form": {
+                "currentPassword": "Current password",
+                "currentPasswordPlaceholder": "Current password",
+                "newPassword": "New password",
+                "newPasswordPlaceholder": "New password",
+                "confirmPassword": "Confirm password",
+                "confirmPasswordPlaceholder": "Confirm password",
+                "savePassword": "Save password",
+                "saved": "Saved"
+            }
+        },
+        "twoFactor": {
+            "title": "Two-Factor Authentication",
+            "breadcrumb": "Two-Factor Authentication",
+            "heading": {
+                "title": "Two-Factor Authentication",
+                "description": "Manage your two-factor authentication settings"
+            },
+            "status": {
+                "enabled": "Enabled",
+                "disabled": "Disabled"
+            },
+            "description": {
+                "enabled": "With two-factor authentication enabled, you will be prompted for a secure, random pin during login, which you can retrieve from the TOTP-supported application on your phone.",
+                "disabled": "When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin can be retrieved from a TOTP-supported application on your phone."
+            },
+            "buttons": {
+                "disable": "Disable 2FA",
+                "continueSetup": "Continue Setup",
+                "enable": "Enable 2FA"
+            }
+        },
+        "appearance": {
+            "title": "Appearance Settings",
+            "breadcrumb": "Appearance settings",
+            "heading": {
+                "title": "Appearance settings",
+                "description": "Update your account's appearance settings"
+            }
+        },
+        "deleteUser": {
+            "title": "Delete account",
+            "description": "Delete your account and all of its resources",
+            "warning": "Warning",
+            "warningText": "Please proceed with caution, this cannot be undone.",
+            "deleteButton": "Delete account",
+            "confirmTitle": "Are you sure you want to delete your account?",
+            "confirmDescription": "Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.",
+            "passwordLabel": "Password",
+            "passwordPlaceholder": "Password",
+            "cancel": "Cancel",
+            "delete": "Delete Account"
+        }
+        },
+        "layout": {
+            "title": "Settings",
+            "description": "Manage your profile and account settings"
+        }
+    }
