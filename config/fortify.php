@@ -154,4 +154,18 @@ return [
         ]),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Redirects
+    |--------------------------------------------------------------------------
+    |
+    | Here you may specify the redirects for various Fortify actions.
+    |
+    */
+
+    'redirects' => [
+        'login' => '/posts',
+        'register' => '/posts',
+    ],
+
 ];

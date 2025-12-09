@@ -1,4 +1,3 @@
-import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -37,6 +36,21 @@ export default function Login({
                 {({ processing, errors }) => (
                     <>
                         <div className="grid gap-6">
+                            {status && (
+                                <div className="text-sm text-green-600 dark:text-green-400">
+                                    {status}
+                                </div>
+                            )}
+                            {errors.email && !errors.password && (
+                                <div className="text-sm text-red-600 dark:text-red-400">
+                                    Неверный логин или пароль
+                                </div>
+                            )}
+                            {errors.password && (
+                                <div className="text-sm text-red-600 dark:text-red-400">
+                                    Неверный пароль
+                                </div>
+                            )}
                             <div className="grid gap-2">
                                 <Label htmlFor="email">Email address</Label>
                                 <Input
@@ -49,7 +63,6 @@ export default function Login({
                                     autoComplete="email"
                                     placeholder="email@example.com"
                                 />
-                                <InputError message={errors.email} />
                             </div>
 
                             <div className="grid gap-2">
@@ -74,7 +87,6 @@ export default function Login({
                                     autoComplete="current-password"
                                     placeholder="Password"
                                 />
-                                <InputError message={errors.password} />
                             </div>
 
                             <div className="flex items-center space-x-3">

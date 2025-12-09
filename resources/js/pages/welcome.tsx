@@ -1,8 +1,9 @@
-import { dashboard, login, register } from '@/routes';
+import { login, register } from '@/routes';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { router } from '@inertiajs/react';
 
 interface Post {
     id: number;
@@ -27,6 +28,12 @@ export default function Welcome({
 }: WelcomeProps) {
     const { auth } = usePage<SharedData>().props;
 
+    console.log('auth.user:', auth.user); // Для отладки
+
+    const handleLogout = () => {
+        router.post('/logout');
+    };
+
     return (
         <>
             <Head title="Welcome">
@@ -48,11 +55,16 @@ export default function Welcome({
                             </div>
                             <nav className="flex items-center gap-4">
                                 {auth.user ? (
-                                    <Button asChild>
-                                        <Link href={dashboard()}>
-                                            Dashboard
-                                        </Link>
-                                    </Button>
+                                    <>
+                                        <Button variant="outline" asChild>
+                                            <Link href="/posts">
+                                                Мои посты
+                                            </Link>
+                                        </Button>
+                                        <Button onClick={handleLogout} variant="destructive">
+                                            Выйти
+                                        </Button>
+                                    </>
                                 ) : (
                                     <>
                                         <Button variant="ghost" asChild>
@@ -75,18 +87,20 @@ export default function Welcome({
                 </header>
 
                 {/* Main Content */}
-                <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-                    <div className="text-center mb-8">
-                        <h1 className="text-4xl font-bold text-[#1b1b18] dark:text-[#EDEDEC] mb-4">
-                            Добро пожаловать в Lblog
-                        </h1>
-                        <p className="text-lg text-[#706f6c] dark:text-[#A1A09A] max-w-2xl mx-auto">
-                            Современная платформа для ведения блога. Читайте интересные посты от наших авторов.
-                        </p>
-                    </div>
+                <main className="min-h-screen px-4 py-8 sm:px-6 lg:px-8">
+                    {!auth.user && (
+                        <div className="text-center mb-8">
+                            <h1 className="text-4xl font-bold text-[#1b1b18] dark:text-[#EDEDEC] mb-4">
+                                Добро пожаловать в Lblog
+                            </h1>
+                            <p className="text-lg text-[#706f6c] dark:text-[#A1A09A] max-w-2xl mx-auto">
+                                Современная платформа для ведения блога. Читайте интересные посты от наших авторов.
+                            </p>
+                        </div>
+                    )}
 
                     {/* Posts Section */}
-                    <section>
+                    <section className="overflow-y-auto">
                         <h2 className="text-2xl font-semibold text-[#1b1b18] dark:text-[#EDEDEC] mb-6">
                             Последние посты
                         </h2>
@@ -105,9 +119,9 @@ export default function Welcome({
                                 )}
                             </div>
                         ) : (
-                            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                            <div className="flex flex-col gap-6">
                                 {posts.map((post) => (
-                                    <Card key={post.id} className="hover:shadow-lg transition-shadow">
+                                    <Card key={post.id} className="w-full hover:shadow-lg transition-shadow">
                                         <CardHeader>
                                             <div className="flex items-center justify-between mb-2">
                                                 <span className="text-sm text-[#706f6c] dark:text-[#A1A09A]">
@@ -117,7 +131,7 @@ export default function Welcome({
                                                     {new Date(post.created_at).toLocaleDateString('ru-RU')}
                                                 </span>
                                             </div>
-                                            <CardTitle className="text-lg">
+                                            <CardTitle className="text-xl">
                                                 {post.title}
                                             </CardTitle>
                                             <p className="text-sm text-[#706f6c] dark:text-[#A1A09A]">
@@ -125,9 +139,9 @@ export default function Welcome({
                                             </p>
                                         </CardHeader>
                                         <CardContent>
-                                            <p className="text-[#1b1b18] dark:text-[#EDEDEC] line-clamp-3">
-                                                {post.short_content}
-                                            </p>
+                                            <div className="text-[#1b1b18] dark:text-[#EDEDEC] whitespace-pre-wrap">
+                                                {post.content}
+                                            </div>
                                         </CardContent>
                                     </Card>
                                 ))}

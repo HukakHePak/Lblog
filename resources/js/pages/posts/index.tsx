@@ -3,7 +3,9 @@ import { type BreadcrumbItem } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Plus, Edit, Trash2 } from 'lucide-react';
-import { posts } from '@/routes';
+import { create } from '@/routes/posts';
+import { useState } from 'react';
+import { DeletePostDialog } from '@/components/delete-post-dialog';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -76,7 +78,7 @@ export default function Index({ posts }: Props) {
                                 У вас пока нет постов
                             </p>
                             <Button asChild>
-                                <Link href={posts('create')}>
+                                <Link href={create()}>
                                     <Plus className="mr-2 h-4 w-4" />
                                     Создать первый пост
                                 </Link>

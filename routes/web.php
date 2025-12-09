@@ -10,14 +10,13 @@ Route::get('/', function () {
     return Inertia::render('welcome', [
         'canRegister' => Features::enabled(Features::registration()),
         'posts' => Post::with('user')->latest()->take(10)->get(),
+        'auth' => [
+            'user' => auth()->user(),
+        ],
     ]);
 })->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
-
     Route::resource('posts', PostController::class);
 });
 
