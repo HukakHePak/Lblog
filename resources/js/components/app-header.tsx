@@ -7,6 +7,8 @@ import {
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useState } from 'react';
+import { UserGuideDialog } from '@/components/user-guide-dialog';
 import {
     NavigationMenu,
     NavigationMenuItem,
@@ -31,7 +33,7 @@ import { useInitials } from '@/hooks/use-initials';
 import { cn, isSameUrl, resolveUrl } from '@/lib/utils';
 import { type BreadcrumbItem, type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, Menu, Search } from 'lucide-react';
+import { BookOpen, Github, LayoutGrid, Mail, Menu, Search } from 'lucide-react';
 import { home } from '@/routes';
 import AppLogo from './app-logo';
 import AppLogoIcon from './app-logo-icon';
@@ -46,14 +48,19 @@ const mainNavItems: NavItem[] = [
 
 const rightNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: Folder,
+        title: 'GitHub',
+        href: 'https://github.com/HukakHePak',
+        icon: Github,
     },
     {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
+        title: 'Руководство пользователя',
+        href: 'https://github.com/HukakHePak/Lblog/blob/main/README.md',
         icon: BookOpen,
+    },
+    {
+        title: 'Обратная связь',
+        href: 'mailto:valsidalvonilb@outlook.com',
+        icon: Mail,
     },
 ];
 
@@ -68,6 +75,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
     const page = usePage<SharedData>();
     const { auth } = page.props;
     const getInitials = useInitials();
+    const [showGuide, setShowGuide] = useState(false);
     return (
         <>
             <div className="border-b border-sidebar-border/80">
@@ -116,21 +124,37 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
 
                                         <div className="flex flex-col space-y-4">
                                             {rightNavItems.map((item) => (
-                                                <a
-                                                    key={item.title}
-                                                    href={resolveUrl(item.href)}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="flex items-center space-x-2 font-medium"
-                                                >
-                                                    {item.icon && (
-                                                        <Icon
-                                                            iconNode={item.icon}
-                                                            className="h-5 w-5"
-                                                        />
-                                                    )}
-                                                    <span>{item.title}</span>
-                                                </a>
+                                                item.title === 'Руководство пользователя' ? (
+                                                    <button
+                                                        key={item.title}
+                                                        onClick={() => setShowGuide(true)}
+                                                        className="flex items-center space-x-2 font-medium"
+                                                    >
+                                                        {item.icon && (
+                                                            <Icon
+                                                                iconNode={item.icon}
+                                                                className="h-5 w-5"
+                                                            />
+                                                        )}
+                                                        <span>{item.title}</span>
+                                                    </button>
+                                                ) : (
+                                                    <a
+                                                        key={item.title}
+                                                        href={resolveUrl(item.href)}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="flex items-center space-x-2 font-medium"
+                                                    >
+                                                        {item.icon && (
+                                                            <Icon
+                                                                iconNode={item.icon}
+                                                                className="h-5 w-5"
+                                                            />
+                                                        )}
+                                                        <span>{item.title}</span>
+                                                    </a>
+                                                )
                                             ))}
                                         </div>
                                     </div>
@@ -201,22 +225,39 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                     >
                                         <Tooltip>
                                             <TooltipTrigger>
-                                                <a
-                                                    href={resolveUrl(item.href)}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="group ml-1 inline-flex h-9 w-9 items-center justify-center rounded-md bg-transparent p-0 text-sm font-medium text-accent-foreground ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
-                                                >
-                                                    <span className="sr-only">
-                                                        {item.title}
-                                                    </span>
-                                                    {item.icon && (
-                                                        <Icon
-                                                            iconNode={item.icon}
-                                                            className="size-5 opacity-80 group-hover:opacity-100"
-                                                        />
-                                                    )}
-                                                </a>
+                                                {item.title === 'Руководство пользователя' ? (
+                                                    <button
+                                                        onClick={() => setShowGuide(true)}
+                                                        className="group ml-1 inline-flex h-9 w-9 items-center justify-center rounded-md bg-transparent p-0 text-sm font-medium text-accent-foreground ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+                                                    >
+                                                        <span className="sr-only">
+                                                            {item.title}
+                                                        </span>
+                                                        {item.icon && (
+                                                            <Icon
+                                                                iconNode={item.icon}
+                                                                className="size-5 opacity-80 group-hover:opacity-100"
+                                                            />
+                                                        )}
+                                                    </button>
+                                                ) : (
+                                                    <a
+                                                        href={resolveUrl(item.href)}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="group ml-1 inline-flex h-9 w-9 items-center justify-center rounded-md bg-transparent p-0 text-sm font-medium text-accent-foreground ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+                                                    >
+                                                        <span className="sr-only">
+                                                            {item.title}
+                                                        </span>
+                                                        {item.icon && (
+                                                            <Icon
+                                                                iconNode={item.icon}
+                                                                className="size-5 opacity-80 group-hover:opacity-100"
+                                                            />
+                                                        )}
+                                                    </a>
+                                                )}
                                             </TooltipTrigger>
                                             <TooltipContent>
                                                 <p>{item.title}</p>
@@ -257,6 +298,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                     </div>
                 </div>
             )}
+            <UserGuideDialog isOpen={showGuide} onClose={() => setShowGuide(false)} />
         </>
     );
 }
