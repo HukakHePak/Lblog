@@ -12,8 +12,8 @@ import {
 } from '@/components/ui/sidebar';
 import { home } from '@/routes';
 import { type NavItem } from '@/types';
-import { Link } from '@inertiajs/react';
-import { BookOpen, Github, LayoutGrid, Mail } from 'lucide-react';
+import { Link, router } from '@inertiajs/react';
+import { BookOpen, Github, LayoutGrid, LogOut, Mail, Settings } from 'lucide-react';
 import AppLogo from './app-logo';
 import { useTranslation } from 'react-i18next';
 
@@ -30,6 +30,21 @@ export function AppSidebar() {
             title: t('navigation.myPosts'),
             href: '/posts',
             icon: BookOpen,
+        },
+        {
+            title: t('sidebar.settings'),
+            href: '/settings/profile',
+            icon: Settings,
+        },
+        {
+            title: t('sidebar.logout'),
+            href: '#',
+            icon: LogOut,
+            onClick: () => {
+                router.post('/logout');
+            },
+            variant: 'destructive',
+            className: 'text-red-600 dark:text-red-400',
         },
     ];
 
@@ -63,6 +78,7 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
+                <NavUser />
             </SidebarHeader>
 
             <SidebarContent>
@@ -71,7 +87,6 @@ export function AppSidebar() {
 
             <SidebarFooter>
                 <NavFooter items={footerNavItems} className="mt-auto" />
-                <NavUser />
                 <div className="p-2 text-xs text-sidebar-foreground/70 text-center">
                     {t('sidebar.copyright', { year: new Date().getFullYear() })}
                 </div>

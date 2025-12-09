@@ -17,16 +17,30 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                 {items.map((item) => (
                     <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton
-                            asChild
-                            isActive={page.url.startsWith(
-                                resolveUrl(item.href),
-                            )}
+                            asChild={item.href !== '#' && !item.onClick}
+                            isActive={
+                                item.title === 'Home' || item.title === 'Главная' ? page.url === '/' :
+                                item.title === 'My Posts' || item.title === 'Мои посты' ? page.url === '/posts' :
+                                item.isActive !== undefined ? item.isActive : (item.href !== '#' && page.url.startsWith(
+                                    resolveUrl(item.href),
+                                ))
+                            }
                             tooltip={{ children: item.title }}
+                            onClick={item.onClick}
+                            variant={item.variant || 'default'}
+                            className={item.className}
                         >
-                            <Link href={item.href} prefetch>
-                                {item.icon && <item.icon />}
-                                <span>{item.title}</span>
-                            </Link>
+                            {item.href !== '#' && !item.onClick ? (
+                                <Link href={item.href} prefetch>
+                                    {item.icon && <item.icon />}
+                                    <span>{item.title}</span>
+                                </Link>
+                            ) : (
+                                <>
+                                    {item.icon && <item.icon />}
+                                    <span>{item.title}</span>
+                                </>
+                            )}
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 ))}

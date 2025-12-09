@@ -21,6 +21,9 @@ export interface NavItem {
     icon?: LucideIcon | null;
     isActive?: boolean;
     isGuide?: boolean;
+    onClick?: () => void;
+    variant?: 'default' | 'destructive';
+    className?: string;
 }
 
 export interface SharedData {
