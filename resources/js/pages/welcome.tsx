@@ -73,9 +73,15 @@ export default function Welcome({
                     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
                         <div className="flex h-16 items-center justify-between">
                             <div className="flex items-center">
-                                {appearance === 'anime-light' || appearance === 'anime-dark' ? (
-                                    <div className="inline-flex items-center rounded-md px-3.5 py-1.5 border border-gray-300 bg-white/80 dark:border-gray-600 dark:bg-gray-800/80">
-                                        <h1 className="text-xl font-semibold text-[#1b1b18] dark:text-[#EDEDEC]">
+                                {appearance === 'anime-light' ? (
+                                    <div className="inline-flex items-center rounded-md px-3.5 py-1.5 border border-gray-300 bg-white/80">
+                                        <h1 className="text-xl font-semibold text-[#1b1b18]">
+                                            Lblog
+                                        </h1>
+                                    </div>
+                                ) : appearance === 'anime-dark' ? (
+                                    <div className="inline-flex items-center rounded-md px-3.5 py-1.5 border border-gray-600 bg-black/80">
+                                        <h1 className="text-xl font-semibold text-[#EDEDEC]">
                                             Lblog
                                         </h1>
                                     </div>
