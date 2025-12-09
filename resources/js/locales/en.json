@@ -139,10 +139,16 @@
             "passwordPlaceholder": "Password",
             "cancel": "Cancel",
             "delete": "Delete Account"
-        }
         },
         "layout": {
             "title": "Settings",
-            "description": "Manage your profile and account settings"
+            "description": "Manage your profile and account settings",
+            "nav": {
+                "profile": "Profile",
+                "password": "Password",
+                "twoFactor": "Two-Factor Auth",
+                "appearance": "Appearance"
+            }
         }
     }
+}

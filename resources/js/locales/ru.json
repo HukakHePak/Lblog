@@ -51,7 +51,9 @@
         "platform": "Платформа",
         "settings": "Настройки",
         "logout": "Выйти",
-        "copyright": "© {{year}} Lblog"
+        "copyright": "© {{year}} Lblog",
+        "userGuide": "Руководство пользователя",
+        "feedback": "Обратная связь"
     },
     "settings": {
         "profile": {
@@ -137,10 +139,16 @@
             "passwordPlaceholder": "Пароль",
             "cancel": "Отмена",
             "delete": "Удалить аккаунт"
-        }
         },
         "layout": {
             "title": "Настройки",
-            "description": "Управляйте профилем и настройками аккаунта"
+            "description": "Управляйте своим профилем и настройками аккаунта",
+            "nav": {
+                "profile": "Профиль",
+                "password": "Пароль",
+                "twoFactor": "Двухфакторная аутентификация",
+                "appearance": "Внешний вид"
+            }
         }
     }
+}

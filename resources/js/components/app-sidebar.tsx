@@ -40,12 +40,13 @@ export function AppSidebar() {
             icon: Github,
         },
         {
-            title: 'Руководство пользователя',
+            title: t('sidebar.userGuide'),
             href: 'https://github.com/HukakHePak/Lblog/blob/main/README.md',
             icon: BookOpen,
+            isGuide: true,
         },
         {
-            title: 'Обратная связь',
+            title: t('sidebar.feedback'),
             href: 'mailto:valsidalvonilb@outlook.com',
             icon: Mail,
         },

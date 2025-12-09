@@ -37,30 +37,13 @@ import { BookOpen, Github, LayoutGrid, Mail, Menu, Search } from 'lucide-react';
 import { home } from '@/routes';
 import AppLogo from './app-logo';
 import AppLogoIcon from './app-logo-icon';
+import { useTranslation } from 'react-i18next';
 
 const mainNavItems: NavItem[] = [
     {
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
-    },
-];
-
-const rightNavItems: NavItem[] = [
-    {
-        title: 'GitHub',
-        href: 'https://github.com/HukakHePak',
-        icon: Github,
-    },
-    {
-        title: 'Руководство пользователя',
-        href: 'https://github.com/HukakHePak/Lblog/blob/main/README.md',
-        icon: BookOpen,
-    },
-    {
-        title: 'Обратная связь',
-        href: 'mailto:valsidalvonilb@outlook.com',
-        icon: Mail,
     },
 ];
 
@@ -76,6 +59,26 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
     const { auth } = page.props;
     const getInitials = useInitials();
     const [showGuide, setShowGuide] = useState(false);
+    const { t } = useTranslation();
+
+    const rightNavItems: NavItem[] = [
+        {
+            title: 'GitHub',
+            href: 'https://github.com/HukakHePak',
+            icon: Github,
+        },
+        {
+            title: t('sidebar.userGuide'),
+            href: 'https://github.com/HukakHePak/Lblog/blob/main/README.md',
+            icon: BookOpen,
+            isGuide: true,
+        },
+        {
+            title: t('sidebar.feedback'),
+            href: 'mailto:valsidalvonilb@outlook.com',
+            icon: Mail,
+        },
+    ];
     return (
         <>
             <div className="border-b border-sidebar-border/80">
@@ -124,7 +127,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
 
                                         <div className="flex flex-col space-y-4">
                                             {rightNavItems.map((item) => (
-                                                item.title === 'Руководство пользователя' ? (
+                                                item.isGuide ? (
                                                     <button
                                                         key={item.title}
                                                         onClick={() => setShowGuide(true)}
@@ -225,7 +228,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                     >
                                         <Tooltip>
                                             <TooltipTrigger>
-                                                {item.title === 'Руководство пользователя' ? (
+                                                {item.isGuide ? (
                                                     <button
                                                         onClick={() => setShowGuide(true)}
                                                         className="group ml-1 inline-flex h-9 w-9 items-center justify-center rounded-md bg-transparent p-0 text-sm font-medium text-accent-foreground ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"

@@ -23,9 +23,17 @@ i18n
         fallbackLng: 'en',
         debug: false,
 
+        detection: {
+            order: ['localStorage', 'navigator', 'htmlTag'],
+            caches: ['localStorage'],
+        },
+
         interpolation: {
             escapeValue: false,
         },
+
+        returnEmptyString: false,
+        returnKeyOnEmptyString: false,
     });
 
 export default i18n;

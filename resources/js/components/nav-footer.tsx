@@ -33,7 +33,7 @@ export function NavFooter({
                                 asChild
                                 className="text-neutral-600 hover:text-neutral-600 dark:text-neutral-300 dark:hover:text-neutral-100"
                             >
-                                {item.title === 'Руководство пользователя' ? (
+                                {item.isGuide ? (
                                     <button
                                         onClick={() => setShowGuide(true)}
                                         className="flex items-center gap-2"
