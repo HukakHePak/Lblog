@@ -23,7 +23,7 @@ export function AppSidebar() {
     const page = usePage();
     const { appearance } = useAppearance();
 
-    const buttonClass = (appearance === 'dark' || appearance === 'anime-dark') ? "!bg-sidebar/80 hover:!bg-sidebar/90" : "!bg-white hover:!bg-gray-100";
+    const buttonClass = (appearance === 'anime-light' || appearance === 'anime-dark') ? "!bg-sidebar/80 hover:!bg-sidebar/90" : "!bg-sidebar hover:!bg-sidebar-accent";
 
     const mainNavItems: NavItem[] = [
         {
@@ -55,7 +55,7 @@ export function AppSidebar() {
                 router.post('/logout');
             },
             variant: 'destructive',
-            className: (appearance === 'dark' || appearance === 'anime-dark') ? 'text-red-400 dark:text-red-300 !bg-sidebar/80 hover:!bg-sidebar/90' : 'text-red-600 dark:text-red-400 !bg-white hover:!bg-gray-100',
+            className: (appearance === 'anime-light' || appearance === 'anime-dark') ? 'text-red-400 dark:text-red-300 !bg-sidebar/80 hover:!bg-sidebar/90' : 'text-red-600 dark:text-red-400 !bg-sidebar hover:!bg-sidebar-accent',
         },
     ];
 
@@ -85,7 +85,7 @@ export function AppSidebar() {
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild className={(appearance === 'dark' || appearance === 'anime-dark') ? "!bg-sidebar/80 hover:!bg-sidebar/90" : "!bg-white hover:!bg-gray-100"}>
+                        <SidebarMenuButton size="lg" asChild className={(appearance === 'anime-light' || appearance === 'anime-dark') ? "!bg-sidebar/80 hover:!bg-sidebar/90" : "!bg-sidebar hover:!bg-sidebar-accent"}>
                             <Link href={home()} prefetch>
                                 <AppLogo />
                             </Link>
@@ -101,7 +101,7 @@ export function AppSidebar() {
 
             <SidebarFooter>
                 <NavFooter items={footerNavItems} className="mt-auto" />
-                <div className={`p-2 text-xs text-sidebar-foreground/70 text-center rounded ${(appearance === 'dark' || appearance === 'anime-dark') ? 'bg-sidebar/80' : 'bg-white/80'}`}>
+                <div className={`p-2 text-xs text-sidebar-foreground/70 text-center rounded ${(appearance === 'anime-dark') ? 'bg-sidebar/80' : 'bg-sidebar'}`}>
                     {t('sidebar.copyright', { year: new Date().getFullYear() })}
                 </div>
             </SidebarFooter>
