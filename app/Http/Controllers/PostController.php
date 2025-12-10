@@ -63,10 +63,39 @@ class PostController extends Controller
             $backText = 'Назад на главную';
         }
 
+        // Load related data: author, comments + users, counts for votes
+            $post->load(['user', 'comments.user']);
+
+            // compute per-post counts
+        $likes = $post->votes()->where('value', 1)->count();
+        $dislikes = $post->votes()->where('value', -1)->count();
+        $yourVote = null;
+        if (auth()->check()) {
+            $v = $post->votes()->where('user_id', auth()->id())->first();
+            $yourVote = $v ? $v->value : null;
+        }
+
+            // decorate comments with vote counts and whether current user liked them
+            $comments = $post->comments->map(function ($c) {
+                $c->likes = $c->votes()->where('value', 1)->count();
+                $c->dislikes = $c->votes()->where('value', -1)->count();
+                $c->yourVote = null;
+                if (auth()->check()) {
+                    $v = $c->votes()->where('user_id', auth()->id())->first();
+                    $c->yourVote = $v ? $v->value : null;
+                }
+                return $c;
+            });
+
+            $post->setRelation('comments', $comments);
+
         return Inertia::render('posts/show', [
-            'post' => $post->load('user'),
+            'post' => $post,
             'backUrl' => $backUrl,
             'backText' => $backText,
+            'likes' => $likes,
+            'dislikes' => $dislikes,
+            'yourVote' => $yourVote,
         ]);
     }
 

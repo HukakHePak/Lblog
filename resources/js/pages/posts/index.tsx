@@ -2,7 +2,7 @@ import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, Link, usePage, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
-import { Plus, Edit, Trash2 } from 'lucide-react';
+import { Plus, Edit, Trash2, MessageSquare } from 'lucide-react';
 import { create } from '@/routes/posts';
 import { useState } from 'react';
 import { DeletePostDialog } from '@/components/delete-post-dialog';
@@ -72,79 +72,111 @@ export default function Index({ posts }: Props) {
                         </Link>
                     </Button>
                 )}
+
             >
-
-                {flash?.success && (
-                    <div className="rounded-md bg-green-50 p-4 text-green-800">
-                        {flash.success}
-                    </div>
-                )}
-
-                <div className="max-w-4xl grid gap-4">
-                    {posts.length === 0 ? (
-                        <div className="text-center py-8">
-                            <p className="text-muted-foreground mb-4">
-                                {t('posts.noPosts')}
-                            </p>
-                            <Button asChild variant="outline">
-                                <Link href={create()}>
-                                    <Plus className="mr-2 h-4 w-4" />
-                                    {t('posts.createFirstPost')}
-                                </Link>
-                            </Button>
+                <div className="max-w-4xl mx-auto">
+                    {flash?.success && (
+                        <div className="rounded-md bg-green-50 p-4 text-green-800 mb-4">
+                            {flash.success}
                         </div>
-                    ) : (
-                        posts.map((post) => (
-                            <div
-                                key={post.id}
-                                className="rounded-lg border bg-card p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
-                                onClick={() => router.visit(`/posts/${post.id}?from=posts`)}
-                            >
-                                <div className="flex items-start justify-between">
-                                    <div className="flex-1">
-                                        <h3 className="text-lg font-semibold mb-2">
-                                            {post.title}
-                                        </h3>
-                                        <p className="text-muted-foreground mb-3">
-                                            {post.short_content}
-                                        </p>
-                                        <div className="flex items-center gap-4 text-sm text-[#706f6c] dark:text-[#A1A09A]">
-                                            <span className="border border-gray-300 dark:border-gray-600 px-2 py-1 rounded">
-                                                {translateCategory(post.category)}
-                                            </span>
-                                            <span>
-                                                {new Date(post.created_at).toLocaleString(i18n.language === 'ru' ? 'ru-RU' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                                            </span>
+                    )}
+
+                    <div className="grid gap-4">
+                        {posts.length === 0 ? (
+                            <div className="text-center py-8">
+                                <p className="text-muted-foreground mb-4">
+                                    {t('posts.noPosts')}
+                                </p>
+                                <Button asChild variant="outline">
+                                    <Link href={create()}>
+                                        <Plus className="mr-2 h-4 w-4" />
+                                        {t('posts.createFirstPost')}
+                                    </Link>
+                                </Button>
+                            </div>
+                        ) : (
+                            posts.map((post) => (
+                                <div
+                                    key={post.id}
+                                    className="rounded-lg border bg-card p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                                    onClick={() => router.visit(`/posts/${post.id}?from=posts`)}
+                                >
+                                    <div className="flex items-start justify-between">
+                                        <div className="flex-1">
+                                            <h3 className="text-lg font-semibold mb-2">
+                                                {post.title}
+                                            </h3>
+                                            <p className="text-muted-foreground mb-3">
+                                                {post.short_content}
+                                            </p>
+
+                                            <div className="flex items-center justify-between mt-2">
+                                                <div className="flex items-center gap-4 text-sm text-[#706f6c] dark:text-[#A1A09A] min-w-0">
+                                                    <span className="truncate">
+                                                        {new Date(post.created_at).toLocaleString(i18n.language === 'ru' ? 'ru-RU' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                                    </span>
+
+                                                    <span className="border border-gray-300 dark:border-gray-600 px-3 py-1 rounded">
+                                                        {translateCategory(post.category)}
+                                                    </span>
+
+                                                    {/* Comments count (icon + number) */}
+                                                    {(() => {
+                                                        const commentsCount = Number((post as any).comments_count ?? (post as any).comments?.length ?? 0);
+                                                        return (
+                                                            <button
+                                                                onClick={(e) => { e.stopPropagation(); router.visit(`/posts/${post.id}?from=posts#comments`); }}
+                                                                className="inline-flex items-center gap-2 border border-gray-300 dark:border-gray-600 px-3 py-1 rounded hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-400 transition-colors cursor-pointer"
+                                                                aria-label={t('posts.comments')}
+                                                            >
+                                                                <MessageSquare className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                                                                <span className="text-sm text-[#6b6b68] dark:text-[#A3A29C]">{commentsCount}</span>
+                                                            </button>
+                                                        );
+                                                    })()}
+
+                                                    {/* Rating value */}
+                                                    {(() => {
+                                                        const likes = Number((post as any).likes ?? (post as any).likes_count ?? 0);
+                                                        const dislikes = Number((post as any).dislikes ?? (post as any).dislikes_count ?? 0);
+                                                        const rating = likes - dislikes;
+                                                        return (
+                                                            <span className={`text-sm border border-gray-300 dark:border-gray-600 px-3 py-1 rounded ${rating > 0 ? 'text-green-400 dark:text-green-300' : rating < 0 ? 'text-red-500 dark:text-red-400' : 'text-[#6b6b68] dark:text-[#A3A29C]'}`}>{rating}</span>
+                                                        );
+                                                    })()}
+                                                </div>
+
+                                                <div className="flex items-center gap-3 ml-4">
+                                                    <button
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            router.visit(`/posts/${post.id}/edit`);
+                                                        }}
+                                                        className="inline-flex items-center gap-2 border border-gray-300 dark:border-gray-600 px-3 py-1 rounded text-sm h-[30px] hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-400 transition-colors cursor-pointer"
+                                                        aria-label={t('posts.edit')}
+                                                    >
+                                                        <Edit className="h-4 w-4" />
+                                                    </button>
+                                                    <button
+                                                        onClick={(e) => {
+                                                            e.preventDefault();
+                                                            e.stopPropagation();
+                                                            handleDeleteClick(post);
+                                                        }}
+                                                        className="inline-flex items-center gap-2 border border-gray-300 dark:border-gray-600 px-3 py-1 rounded text-sm text-red-600 dark:text-red-400 h-[30px] hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-400 hover:text-red-700 dark:hover:text-red-300 transition-colors cursor-pointer"
+                                                        aria-label={t('posts.delete')}
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </button>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div className="flex gap-2">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                router.visit(`/posts/${post.id}/edit`);
-                                            }}
-                                        >
-                                            <Edit className="h-4 w-4" />
-                                        </Button>
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="text-red-600 dark:text-red-400"
-                                            onClick={(e) => {
-                                                e.preventDefault();
-                                                e.stopPropagation();
-                                                handleDeleteClick(post);
-                                            }}
-                                        >
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
+                                        
                                     </div>
                                 </div>
-                            </div>
-                        ))
-                    )}
+                            ))
+                        )}
+                    </div>
                 </div>
 
                 {deleteDialog.post && (

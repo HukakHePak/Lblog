@@ -10,7 +10,9 @@ use Laravel\Fortify\Features;
 Route::get('/', function () {
     return Inertia::render('welcome', [
         'canRegister' => Features::enabled(Features::registration()),
-        'posts' => Post::with('user')->latest()->take(10)->get(),
+        'posts' => Post::with('user')
+            ->withCount(['comments', 'votes as likes_count' => function($q){$q->where('value',1);}, 'votes as dislikes_count' => function($q){$q->where('value',-1);}])
+            ->latest()->take(10)->get(),
         'auth' => [
             'user' => auth()->user(),
         ],
@@ -19,6 +21,15 @@ Route::get('/', function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('posts', PostController::class);
+    // Votes and comments
+    Route::post('/posts/{post}/vote', [\App\Http\Controllers\VoteController::class, 'votePost']);
+    Route::delete('/posts/{post}/vote', [\App\Http\Controllers\VoteController::class, 'removePostVote']);
+
+    Route::post('/posts/{post}/comments', [\App\Http\Controllers\CommentController::class, 'store']);
+    Route::delete('/comments/{comment}', [\App\Http\Controllers\CommentController::class, 'destroy']);
+
+    Route::post('/comments/{comment}/vote', [\App\Http\Controllers\VoteController::class, 'voteComment']);
+    Route::delete('/comments/{comment}/vote', [\App\Http\Controllers\VoteController::class, 'removeCommentVote']);
     Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
     Route::post('/users/{user}/message', [UserController::class, 'sendMessage'])->name('users.sendMessage');
     Route::get('/messages', [\App\Http\Controllers\MessageController::class, 'index'])->name('messages.index');
