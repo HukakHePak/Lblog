@@ -1,5 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { goBack } from '@/lib/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
@@ -231,11 +232,9 @@ export default function MessagesShow() {
             <PageWithSidebar fullWidth className="!p-6">
                 <div className="w-full">
                     <div className="flex items-center gap-3 mb-4">
-                        <Button asChild variant="ghost" className="mb-0 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring/80">
-                            <Link href="/messages">
-                                <ArrowLeft className="h-4 w-4 mr-2" />
-                                {t('messages.backToInbox')}
-                            </Link>
+                        <Button variant="ghost" className="mb-0 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring/80" onClick={() => goBack()}>
+                            <ArrowLeft className="h-4 w-4 mr-2" />
+                            {t('messages.backToInbox')}
                         </Button>
                         {activeUser && (
                             <>

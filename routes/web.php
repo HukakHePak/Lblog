@@ -19,7 +19,12 @@ Route::get('/', function () {
     ]);
 })->name('home');
 
+// Public endpoint to fetch post counts (likes/dislikes/comments and yourVote if authenticated)
+Route::get('/posts/{post}/counts', [\App\Http\Controllers\PostController::class, 'counts']);
+
 Route::middleware(['auth', 'verified'])->group(function () {
+    // comments-only view for a post (no sidebar)
+    Route::get('/posts/{post}/comments-view', [\App\Http\Controllers\PostController::class, 'commentsView']);
     Route::resource('posts', PostController::class);
     // Votes and comments
     Route::post('/posts/{post}/vote', [\App\Http\Controllers\VoteController::class, 'votePost']);

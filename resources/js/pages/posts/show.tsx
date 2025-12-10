@@ -2,6 +2,7 @@ import { PublicLayout } from '@/layouts/public-layout';
 import { login, register } from '@/routes';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
+import { goBack } from '@/lib/navigation';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ThumbsUp, ThumbsDown, MessageSquare } from 'lucide-react';
 import { router } from '@inertiajs/react';
@@ -46,6 +47,8 @@ export default function Show({ post, backUrl, backText, likes: likesProp, dislik
     const [localComments, setLocalComments] = useState<any[]>(post.comments ?? []);
     const rating = likes - dislikes;
 
+    const canVotePost = !(auth?.user && auth.user.id === post.user.id);
+
     const getCsrf = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || null;
 
     const sendPostVote = async (value: number) => {
@@ -63,7 +66,11 @@ export default function Show({ post, backUrl, backText, likes: likesProp, dislik
         setDislikes(data.dislikes);
         const newVote = data.yourVote ?? null;
         setYourVote(newVote);
-        try { localStorage.setItem(`post_vote_${post.id}`, newVote === null ? '' : String(newVote)); } catch (e) {}
+        try {
+            localStorage.setItem(`post_vote_${post.id}`, newVote === null ? '' : String(newVote));
+            localStorage.setItem(`post_counts_${post.id}`, JSON.stringify({ likes: data.likes, dislikes: data.dislikes, yourVote: newVote }));
+            try { window.dispatchEvent(new CustomEvent('post_counts_updated', { detail: { postId: post.id, likes: data.likes, dislikes: data.dislikes, yourVote: newVote } })); } catch (e) {}
+        } catch (e) {}
     };
 
     const removePostVote = async () => {
@@ -79,7 +86,11 @@ export default function Show({ post, backUrl, backText, likes: likesProp, dislik
         setLikes(data.likes);
         setDislikes(data.dislikes);
         setYourVote(null);
-        try { localStorage.removeItem(`post_vote_${post.id}`); } catch (e) {}
+        try {
+            localStorage.removeItem(`post_vote_${post.id}`);
+            localStorage.setItem(`post_counts_${post.id}`, JSON.stringify({ likes: data.likes, dislikes: data.dislikes, yourVote: null }));
+            try { window.dispatchEvent(new CustomEvent('post_counts_updated', { detail: { postId: post.id, likes: data.likes, dislikes: data.dislikes, yourVote: null } })); } catch (e) {}
+        } catch (e) {}
     };
 
     useEffect(() => {
@@ -110,6 +121,38 @@ export default function Show({ post, backUrl, backText, likes: likesProp, dislik
         const data = await res.json();
         setLocalComments((prev) => [...prev, data]);
     };
+
+    // Polling: refresh counts from server on focus and interval
+    useEffect(() => {
+        let intervalId: number | null = null;
+
+        const fetchCounts = async () => {
+            try {
+                const res = await fetch(`/posts/${post.id}/counts`, { credentials: 'include' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (typeof data.likes === 'number') setLikes(data.likes);
+                if (typeof data.dislikes === 'number') setDislikes(data.dislikes);
+                if (data.yourVote !== undefined) setYourVote(data.yourVote);
+                try { localStorage.setItem(`post_counts_${post.id}`, JSON.stringify({ likes: data.likes, dislikes: data.dislikes, yourVote: data.yourVote ?? null })); } catch (e) {}
+            } catch (e) {
+                // ignore
+            }
+        };
+
+        const onFocus = () => fetchCounts();
+        window.addEventListener('focus', onFocus);
+
+        // initial fetch
+        fetchCounts();
+
+        intervalId = window.setInterval(fetchCounts, 15000) as unknown as number;
+
+        return () => {
+            window.removeEventListener('focus', onFocus);
+            if (intervalId) window.clearInterval(intervalId as unknown as number);
+        };
+    }, [post.id]);
 
     const voteComment = async (commentId: number, value: number) => {
         const token = getCsrf();
@@ -168,11 +211,9 @@ export default function Show({ post, backUrl, backText, likes: likesProp, dislik
                 <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8 pb-20">
                     <div className="mx-auto max-w-4xl">
                         <div className="mb-6">
-                            <Button asChild variant="ghost" className="mb-4">
-                                <Link href={backUrl}>
-                                    <ArrowLeft className="h-4 w-4 mr-2" />
-                                    {t('users.back')}
-                                </Link>
+                            <Button variant="ghost" className="mb-4" onClick={() => goBack()}>
+                                <ArrowLeft className="h-4 w-4 mr-2" />
+                                {t('users.back')}
                             </Button>
 
                             <h1 className="text-3xl font-bold text-[#1b1b18] dark:text-[#EDEDEC] mb-4">{post.title}</h1>
@@ -196,9 +237,10 @@ export default function Show({ post, backUrl, backText, likes: likesProp, dislik
 
                                 <div className="flex items-center gap-3">
                                     <button
-                                        onClick={() => yourVote === 1 ? removePostVote() : sendPostVote(1)}
-                                        className={`inline-flex items-center gap-1 rounded p-1 transition-transform active:scale-90 duration-100 ${yourVote === 1 ? 'text-green-500 dark:text-green-300' : 'text-gray-400 dark:text-gray-500 hover:text-green-500 dark:hover:text-green-300'}`}
+                                        onClick={() => { if (!canVotePost) return; yourVote === 1 ? removePostVote() : sendPostVote(1); }}
+                                        className={`inline-flex items-center gap-1 rounded p-1 transition-transform active:scale-90 duration-100 ${yourVote === 1 ? 'text-green-500 dark:text-green-300' : 'text-gray-400 dark:text-gray-500 hover:text-green-500 dark:hover:text-green-300'} ${!canVotePost ? 'opacity-50 cursor-not-allowed' : ''}`}
                                         aria-label={t('posts.like')}
+                                        disabled={!canVotePost}
                                     >
                                         <ThumbsUp className="h-4 w-4" />
                                     </button>
@@ -206,9 +248,10 @@ export default function Show({ post, backUrl, backText, likes: likesProp, dislik
                                     <span className={`text-sm ${rating > 0 ? 'text-green-400 dark:text-green-300' : rating < 0 ? 'text-red-500 dark:text-red-400' : 'text-[#6b6b68] dark:text-[#A3A29C]'}`}>{rating}</span>
 
                                     <button
-                                        onClick={() => yourVote === -1 ? removePostVote() : sendPostVote(-1)}
-                                        className={`inline-flex items-center gap-1 rounded p-1 transition-transform active:scale-90 duration-100 ${yourVote === -1 ? 'text-red-500 dark:text-red-300' : 'text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-300'}`}
+                                        onClick={() => { if (!canVotePost) return; yourVote === -1 ? removePostVote() : sendPostVote(-1); }}
+                                        className={`inline-flex items-center gap-1 rounded p-1 transition-transform active:scale-90 duration-100 ${yourVote === -1 ? 'text-red-500 dark:text-red-300' : 'text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-300'} ${!canVotePost ? 'opacity-50 cursor-not-allowed' : ''}`}
                                         aria-label={t('posts.dislike')}
+                                        disabled={!canVotePost}
                                     >
                                         <ThumbsDown className="h-4 w-4" />
                                     </button>

@@ -1,6 +1,7 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { goBack } from '@/lib/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -41,11 +42,9 @@ export default function Create() {
 
             <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
                 <div className="flex items-center gap-4">
-                    <Button variant="outline" size="sm" asChild>
-                        <Link href="/posts">
-                            <ArrowLeft className="mr-2 h-4 w-4" />
-                            {t('posts.backToPosts')}
-                        </Link>
+                    <Button variant="outline" size="sm" onClick={() => goBack()}>
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        {t('posts.backToPosts')}
                     </Button>
                     <div>
                         <h1 className="text-2xl font-bold">{t('posts.createPost')}</h1>
@@ -107,9 +106,7 @@ export default function Create() {
                             <Save className="mr-2 h-4 w-4" />
                             {processing ? t('posts.saving') : t('posts.save')}
                         </Button>
-                        <Button type="button" variant="outline" asChild>
-                            <Link href="/posts">{t('posts.cancel')}</Link>
-                        </Button>
+                        <Button type="button" variant="outline" onClick={() => goBack()}>{t('posts.cancel')}</Button>
                     </div>
                 </form>
             </div>

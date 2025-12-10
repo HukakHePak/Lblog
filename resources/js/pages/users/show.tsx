@@ -4,7 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { MessageCircle, Calendar, User as UserIcon, ArrowLeft } from 'lucide-react';
+import { MessageCircle, MessageSquare, Calendar, User as UserIcon, ArrowLeft } from 'lucide-react';
+import PostCard from '@/components/post-card';
+import { goBack } from '@/lib/navigation';
 import { useTranslation } from 'react-i18next';
 import { Link, usePage } from '@inertiajs/react';
 import { type SharedData } from '@/types';
@@ -71,7 +73,7 @@ export default function Show({ user, canMessage }: Props) {
                 <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8 pb-20">
                     <div className="max-w-4xl mx-auto">
                         <div className="mb-4">
-                            <Button variant="ghost" onClick={() => window.history.back()}>
+                            <Button variant="ghost" onClick={() => goBack()}>
                                 <ArrowLeft className="h-4 w-4 mr-2" />
                                 {t('users.back')}
                             </Button>
@@ -149,30 +151,7 @@ export default function Show({ user, canMessage }: Props) {
                             ) : (
                                 <div className="max-w-4xl mx-auto flex flex-col gap-6">
                                     {user.posts.map((post) => (
-                                        <Card
-                                            key={post.id}
-                                            className="w-full hover:shadow-lg dark:hover:shadow-[0_10px_15px_rgba(0,0,0,0.6)] transition-shadow cursor-pointer"
-                                            onClick={() => router.visit(`/posts/${post.id}?from=profile`)}
-                                        >
-                                            <CardHeader>
-                                                <CardTitle className="text-xl mb-4">{post.title}</CardTitle>
-                                            </CardHeader>
-                                            <CardContent>
-                                                <div className="text-[#1b1b18] dark:text-[#EDEDEC] whitespace-pre-wrap mb-4">
-                                                    {(post as any).short_content || getExcerpt(post.content)}
-                                                </div>
-                                                <div className="flex items-center justify-end text-sm text-[#706f6c] dark:text-[#A1A09A]">
-                                                    <div className="flex items-center gap-4">
-                                                        <span className="border border-gray-300 dark:border-gray-600 px-2 py-1 rounded">
-                                                            {translateCategory((post as any).category || '')}
-                                                        </span>
-                                                        <span>
-                                                            {new Date(post.created_at).toLocaleDateString(i18n.language === 'ru' ? 'ru-RU' : 'en-US')}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </CardContent>
-                                        </Card>
+                                        <PostCard key={post.id} post={post} from="profile" showAuthor={false} />
                                     ))}
                                 </div>
                             )}

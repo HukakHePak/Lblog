@@ -14,8 +14,19 @@ class UserController extends Controller
 {
     public function show(User $user): Response
     {
+        // Load posts with comment and vote counts so UI shows accurate badges
+        $user->load(['posts' => function ($q) {
+            $q->latest()
+                ->with('user')
+                ->withCount([
+                    'comments',
+                    'votes as likes_count' => function ($q) { $q->where('value', 1); },
+                    'votes as dislikes_count' => function ($q) { $q->where('value', -1); },
+                ]);
+        }]);
+
         return Inertia::render('users/show', [
-            'user' => $user->load('posts'),
+            'user' => $user,
             'canMessage' => auth()->check() && auth()->id() !== $user->id,
         ]);
     }
