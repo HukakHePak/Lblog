@@ -15,38 +15,55 @@ class MessageController extends Controller
     {
         $user = $request->user();
 
-        // Use a SQL aggregation to get last message timestamp and unread counts per sender.
-        // This avoids loading all messages into PHP and grouping there.
-        $avatarSelect = Schema::hasColumn('users', 'avatar') ? 'users.avatar as avatar' : DB::raw('NULL as avatar');
+        // Build conversations including both messages sent to and from the current user.
+        // We compute the "other" participant per message and aggregate by that other id.
+        $userId = $user->id;
 
-        $query = DB::table('messages')
-            ->join('users', 'users.id', '=', 'messages.sender_id')
+        $rows = DB::table('messages')
             ->select(
-                'messages.sender_id as id',
-                'users.name as name',
-                $avatarSelect,
-                DB::raw('SUBSTRING_INDEX(GROUP_CONCAT(messages.message ORDER BY messages.created_at DESC SEPARATOR "|||"), "|||", 1) as last_message'),
+                DB::raw("CASE WHEN sender_id = {$userId} THEN recipient_id ELSE sender_id END as other_id"),
+                DB::raw("SUBSTRING_INDEX(GROUP_CONCAT(CONCAT(messages.sender_id, '::', messages.message) ORDER BY messages.created_at DESC SEPARATOR '|||'), '|||', 1) as last_with_sender"),
                 DB::raw('MAX(messages.created_at) as last_at'),
-                DB::raw('SUM(CASE WHEN messages.read_at IS NULL THEN 1 ELSE 0 END) as unread_count')
+                DB::raw("SUM(CASE WHEN recipient_id = {$userId} AND messages.read_at IS NULL THEN 1 ELSE 0 END) as unread_count")
             )
-            ->where('messages.recipient_id', $user->id)
-            ->orderByDesc('last_at');
+            ->where(function ($q) use ($userId) {
+                $q->where('sender_id', $userId)->orWhere('recipient_id', $userId);
+            })
+            ->groupBy(DB::raw("CASE WHEN sender_id = {$userId} THEN recipient_id ELSE sender_id END"))
+            ->orderByDesc('last_at')
+            ->get();
 
-        // Group by avatar only if the column exists to avoid SQL errors on schemas without it.
-        if (Schema::hasColumn('users', 'avatar')) {
-            $query->groupBy('messages.sender_id', 'users.name', 'users.avatar');
-        } else {
-            $query->groupBy('messages.sender_id', 'users.name');
+        $otherIds = $rows->pluck('other_id')->unique()->filter()->values()->all();
+        $usersMap = [];
+        if (count($otherIds) > 0) {
+            $users = User::whereIn('id', $otherIds)->get()->keyBy('id');
+            foreach ($users as $id => $u) {
+                $usersMap[$id] = $u;
+            }
         }
 
-        $rows = $query->get();
+        $conversations = $rows->map(function ($r) use ($usersMap, $userId) {
+            $otherId = (int) $r->other_id;
+            $u = $usersMap[$otherId] ?? null;
 
-        $conversations = $rows->map(function ($r) {
+            // Parse last_with_sender -> format: "{sender_id}::{message}"
+            $lastWithSender = $r->last_with_sender ?? '';
+            $parts = explode('::', $lastWithSender, 2);
+            $lastSender = isset($parts[0]) ? (int) $parts[0] : null;
+            $lastMessage = isset($parts[1]) ? $parts[1] : '';
+
+            // If the last message was sent by me, prefix with "(you):"
+            if ($lastSender === $userId) {
+                $preview = "(you): " . $lastMessage;
+            } else {
+                $preview = $lastMessage;
+            }
+
             return [
-                'id' => (int) $r->id,
-                'name' => $r->name,
-                'avatar' => $r->avatar,
-                'last_message' => $r->last_message,
+                'id' => $otherId,
+                'name' => $u ? $u->name : null,
+                'avatar' => $u && Schema::hasColumn('users', 'avatar') ? $u->avatar : null,
+                'last_message' => $preview,
                 'last_at' => $r->last_at,
                 'unread_count' => (int) $r->unread_count,
             ];
@@ -84,45 +101,59 @@ class MessageController extends Controller
     {
         $auth = $request->user();
 
-        $avatarSelect = Schema::hasColumn('users', 'avatar') ? 'users.avatar as avatar' : DB::raw('NULL as avatar');
+        // Build conversations for the authenticated user as in index(): include both sent and received.
+        $userId = $auth->id;
 
-        $query = DB::table('messages')
-            ->join('users', 'users.id', '=', 'messages.sender_id')
+        $rows = DB::table('messages')
             ->select(
-                'messages.sender_id as id',
-                'users.name as name',
-                $avatarSelect,
-                DB::raw('SUBSTRING_INDEX(GROUP_CONCAT(messages.message ORDER BY messages.created_at DESC SEPARATOR "|||"), "|||", 1) as last_message'),
+                DB::raw("CASE WHEN sender_id = {$userId} THEN recipient_id ELSE sender_id END as other_id"),
+                DB::raw("SUBSTRING_INDEX(GROUP_CONCAT(CONCAT(messages.sender_id, '::', messages.message) ORDER BY messages.created_at DESC SEPARATOR '|||'), '|||', 1) as last_with_sender"),
                 DB::raw('MAX(messages.created_at) as last_at'),
-                DB::raw('SUM(CASE WHEN messages.read_at IS NULL THEN 1 ELSE 0 END) as unread_count')
+                DB::raw("SUM(CASE WHEN recipient_id = {$userId} AND messages.read_at IS NULL THEN 1 ELSE 0 END) as unread_count")
             )
-            ->where('messages.recipient_id', $auth->id)
-            ->orderByDesc('last_at');
+            ->where(function ($q) use ($userId) {
+                $q->where('sender_id', $userId)->orWhere('recipient_id', $userId);
+            })
+            ->groupBy(DB::raw("CASE WHEN sender_id = {$userId} THEN recipient_id ELSE sender_id END"))
+            ->orderByDesc('last_at')
+            ->get();
 
-        if (Schema::hasColumn('users', 'avatar')) {
-            $query->groupBy('messages.sender_id', 'users.name', 'users.avatar');
-        } else {
-            $query->groupBy('messages.sender_id', 'users.name');
+        $otherIds = $rows->pluck('other_id')->unique()->filter()->values()->all();
+        $usersMap = [];
+        if (count($otherIds) > 0) {
+            $users = User::whereIn('id', $otherIds)->get()->keyBy('id');
+            foreach ($users as $id => $u) {
+                $usersMap[$id] = $u;
+            }
         }
 
-        $rows = $query->get();
+        $conversations = $rows->map(function ($r) use ($usersMap, $userId) {
+            $otherId = (int) $r->other_id;
+            $u = $usersMap[$otherId] ?? null;
 
-        $conversations = $rows->map(function ($r) {
+            $lastWithSender = $r->last_with_sender ?? '';
+            $parts = explode('::', $lastWithSender, 2);
+            $lastSender = isset($parts[0]) ? (int) $parts[0] : null;
+            $lastMessage = isset($parts[1]) ? $parts[1] : '';
+
+            if ($lastSender === $userId) {
+                $preview = "(you): " . $lastMessage;
+            } else {
+                $preview = $lastMessage;
+            }
+
             return [
-                'id' => (int) $r->id,
-                'name' => $r->name,
-                'avatar' => $r->avatar,
-                'last_message' => $r->last_message,
+                'id' => $otherId,
+                'name' => $u ? $u->name : null,
+                'avatar' => $u && Schema::hasColumn('users', 'avatar') ? $u->avatar : null,
+                'last_message' => $preview,
                 'last_at' => $r->last_at,
                 'unread_count' => (int) $r->unread_count,
             ];
         })->values();
 
-        // mark incoming messages from this sender as read
-        Message::where('sender_id', $user->id)
-            ->where('recipient_id', $auth->id)
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
+        // NOTE: Do not auto-mark all incoming messages as read here; the client
+        // will mark messages read when they become visible (via IntersectionObserver).
 
         $messages = Message::where(function ($q) use ($auth, $user) {
             $q->where('sender_id', $auth->id)->where('recipient_id', $user->id);
@@ -135,5 +166,28 @@ class MessageController extends Controller
             'activeUser' => $user,
             'messages' => $messages,
         ]);
+    }
+
+    /**
+     * Mark a single message as read (AJAX).
+     */
+    public function markRead(Request $request, Message $message)
+    {
+        $auth = $request->user();
+        if (!$auth) {
+            return response()->json(['message' => 'Unauthenticated'], 401);
+        }
+
+        // Only the recipient may mark the message as read.
+        if ($message->recipient_id !== $auth->id) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        if ($message->read_at === null) {
+            $message->read_at = now();
+            $message->save();
+        }
+
+        return response()->json(['ok' => true, 'read_at' => $message->read_at]);
     }
 }

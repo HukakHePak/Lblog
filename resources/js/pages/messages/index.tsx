@@ -70,7 +70,7 @@ export default function Messages() {
                                 role="button"
                                 tabIndex={0}
                                 aria-label={`Open conversation with ${c.name}`}
-                                className="w-full rounded-lg border bg-card p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer flex items-center gap-4"
+                                className="w-full rounded-lg border bg-card p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer flex items-center gap-2"
                             >
                                 {/* Left: avatar + name (badge overlays avatar bottom-right) */}
                                 <div className="flex items-center shrink-0">
@@ -94,8 +94,8 @@ export default function Messages() {
                                 </div>
 
                                 {/* Center: message preview */}
-                                <div className="flex-1">
-                                    <p className="text-muted-foreground line-clamp-2">{c.last_message}</p>
+                                <div className="flex-1 flex items-center justify-center">
+                                    <p className="text-muted-foreground line-clamp-2 text-center max-w-[60%]">{c.last_message}</p>
                                 </div>
 
                                 {/* Right: date, vertically centered */}

@@ -23,6 +23,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/users/{user}/message', [UserController::class, 'sendMessage'])->name('users.sendMessage');
     Route::get('/messages', [\App\Http\Controllers\MessageController::class, 'index'])->name('messages.index');
     Route::get('/messages/{user}', [\App\Http\Controllers\MessageController::class, 'show'])->name('messages.show');
+    Route::post('/messages/{message}/read', [\App\Http\Controllers\MessageController::class, 'markRead'])->name('messages.markRead');
 });
 
 require __DIR__.'/settings.php';

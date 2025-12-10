@@ -63,7 +63,9 @@
         "inboxDescription": "Your conversations",
         "chat": "Chat",
         "noMessages": "No messages yet",
-        "backToInbox": "Back to messages"
+        "backToInbox": "Back to messages",
+        "read": "read",
+        "unread": "unread"
     },
     "settings": {
         "profile": {
