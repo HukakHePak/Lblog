@@ -20,7 +20,7 @@ export default function MessagesShow() {
 
     const breadcrumbs = [
         { title: t('navigation.privateMessages') || 'Личные сообщения', href: '/messages' },
-        { title: t('messages.chat') || 'Chat' },
+        { title: t('messages.chat') || 'Chat', href: '' },
     ];
 
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);

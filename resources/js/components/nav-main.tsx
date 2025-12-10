@@ -30,7 +30,7 @@ export function NavMain({ items = [], appearance }: { items: NavItem[], appearan
                             className={item.className}
                         >
                             {(() => {
-                                const unread = usePage().props.unreadMessagesCount ?? 0;
+                                const unread = Number(usePage().props.unreadMessagesCount ?? 0);
                                 const showBadge = item.href === '/messages' && unread > 0;
                                 if (item.href !== '#' && !item.onClick) {
                                     return (

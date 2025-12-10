@@ -70,9 +70,8 @@ export function AppSidebar() {
         {
             title: 'GitHub',
             href: 'https://github.com/HukakHePak',
-            className: 'mt-4',
             icon: Github,
-            className: buttonClass,
+            className: `mt-4 ${buttonClass}`,
         },
         {
             title: t('sidebar.userGuide'),

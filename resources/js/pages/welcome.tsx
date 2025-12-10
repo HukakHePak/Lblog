@@ -16,7 +16,9 @@ interface Post {
     category: string;
     created_at: string;
     user: {
+        id: number;
         name: string;
+        avatar?: string | null;
     };
     short_content: string;
 }
@@ -117,7 +119,7 @@ export default function Welcome({
                                             <div className="flex items-center justify-between text-sm text-[#706f6c] dark:text-[#A1A09A]">
                                                 <Link href={`/users/${post.user.id}`} className="flex items-center gap-2">
                                                     <Avatar className="h-6 w-6">
-                                                        <AvatarImage src={post.user.avatar} alt={post.user.name} />
+                                                        <AvatarImage src={post.user.avatar ?? undefined} alt={post.user.name} />
                                                         <AvatarFallback className="text-xs">{post.user.name.charAt(0).toUpperCase()}</AvatarFallback>
                                                     </Avatar>
                                                     {post.user.name}{auth?.user && post.user.id === auth.user.id ? ` ${t('users.me')}` : ''}
