@@ -7,6 +7,7 @@ import { router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { LanguageInitializer } from '@/components/language-switcher';
 import { useAppearance } from '@/hooks/use-appearance';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 interface Post {
     id: number;
@@ -176,9 +177,13 @@ export default function Welcome({
                                                 {getExcerpt(post.content)}
                                             </div>
                                             <div className="flex items-center justify-between text-sm text-[#706f6c] dark:text-[#A1A09A]">
-                                                <span>
-                                                    {t('welcome.author')} <Link href={`/users/${post.user.id}`} className="hover:underline">{post.user.name}</Link>
-                                                </span>
+                                                <Link href={`/users/${post.user.id}`} className="flex items-center gap-2">
+                                                    <Avatar className="h-6 w-6">
+                                                        <AvatarImage src={post.user.avatar} alt={post.user.name} />
+                                                        <AvatarFallback className="text-xs">{post.user.name.charAt(0).toUpperCase()}</AvatarFallback>
+                                                    </Avatar>
+                                                    {post.user.name}
+                                                </Link>
                                                 <div className="flex items-center gap-4">
                                                     <span className="border border-gray-300 dark:border-gray-600 px-2 py-1 rounded">
                                                         {translateCategory(post.category)}

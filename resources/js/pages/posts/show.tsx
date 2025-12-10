@@ -7,6 +7,7 @@ import { router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { LanguageInitializer } from '@/components/language-switcher';
 import { useAppearance } from '@/hooks/use-appearance';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 interface Post {
     id: number;
@@ -137,9 +138,13 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
                                 {post.title}
                             </h1>
 
-                            <p className="text-sm text-[#706f6c] dark:text-[#A1A09A] mb-6">
-                                {t('welcome.author')} <Link href={`/users/${post.user.id}`} className="hover:underline">{post.user.name}</Link>
-                            </p>
+                            <Link href={`/users/${post.user.id}`} className="flex items-center gap-2 text-sm text-[#706f6c] dark:text-[#A1A09A] mb-6">
+                                <Avatar className="h-8 w-8">
+                                    <AvatarImage src={post.user.avatar} alt={post.user.name} />
+                                    <AvatarFallback>{post.user.name.charAt(0).toUpperCase()}</AvatarFallback>
+                                </Avatar>
+                                {post.user.name}
+                            </Link>
                         </div>
 
                         <div className="prose prose-lg dark:prose-invert max-w-none">
