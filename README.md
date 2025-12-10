@@ -62,5 +62,9 @@
 #### ⚠️ Типичные ошибки и решения
 - **`Access denied for user 'laravel'`** → проверь `.env`, пересоздай контейнеры.  
 - **`ViteManifestNotFoundException`** → собери ассеты через `npm run build`.  
-
+- 403 Forbidden при доступе к `/storage/...`
+   Символическая ссылка `public/storage` указывает на абсолютный путь хоста, который недоступен внутри контейнера. Решение — использовать относительную ссылку или создать её из контейнера/хоста:
+      ```bash
+      docker-compose exec app php artisan storage:link
+      ```
 ---
