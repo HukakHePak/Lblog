@@ -23,7 +23,7 @@ export function AppSidebar() {
     const page = usePage();
     const { appearance } = useAppearance();
 
-    const buttonClass = (appearance === 'anime-light' || appearance === 'anime-dark') ? "!bg-sidebar/80 hover:!bg-sidebar/90" : "!bg-sidebar hover:!bg-sidebar-accent";
+    const buttonClass = "bg-sidebar hover:!bg-sidebar-accent";
 
     const mainNavItems: NavItem[] = [
         {
@@ -55,7 +55,7 @@ export function AppSidebar() {
                 router.post('/logout');
             },
             variant: 'destructive',
-            className: (appearance === 'anime-light' || appearance === 'anime-dark') ? 'text-red-400 dark:text-red-300 !bg-sidebar/80 hover:!bg-sidebar/90' : 'text-red-600 dark:text-red-400 !bg-sidebar hover:!bg-sidebar-accent',
+            className: 'text-red-600 dark:text-red-400 !bg-sidebar hover:!bg-sidebar-accent',
         },
     ];
 
@@ -85,7 +85,7 @@ export function AppSidebar() {
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild className={(appearance === 'anime-light' || appearance === 'anime-dark') ? "!bg-sidebar/80 hover:!bg-sidebar/90" : "!bg-sidebar hover:!bg-sidebar-accent"}>
+                        <SidebarMenuButton size="lg" asChild className="!bg-sidebar hover:!bg-sidebar-accent">
                             <Link href={home()} prefetch>
                                 <AppLogo />
                             </Link>
@@ -96,12 +96,12 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={mainNavItems} appearance={appearance} />
             </SidebarContent>
 
             <SidebarFooter>
                 <NavFooter items={footerNavItems} className="mt-auto" />
-                <div className={`p-2 text-xs text-sidebar-foreground/70 text-center rounded ${(appearance === 'anime-dark') ? 'bg-sidebar/80' : 'bg-sidebar'}`}>
+                <div className="p-2 text-xs text-sidebar-foreground/70 text-center rounded bg-sidebar">
                     {t('sidebar.copyright', { year: new Date().getFullYear() })}
                 </div>
             </SidebarFooter>

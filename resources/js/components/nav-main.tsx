@@ -9,13 +9,13 @@ import { resolveUrl } from '@/lib/utils';
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 
-export function NavMain({ items = [] }: { items: NavItem[] }) {
+export function NavMain({ items = [], appearance }: { items: NavItem[], appearance: string }) {
     const page = usePage();
     return (
         <SidebarGroup className="px-2 py-0">
             <SidebarMenu>
                 {items.map((item) => (
-                    <SidebarMenuItem key={item.title}>
+                    <SidebarMenuItem key={item.title + appearance}>
                         <SidebarMenuButton
                             asChild={item.href !== '#' && !item.onClick}
                             isActive={

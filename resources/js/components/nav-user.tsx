@@ -15,11 +15,11 @@ export function NavUser() {
 
     return (
         <SidebarMenu>
-            <SidebarMenuItem>
+            <SidebarMenuItem key={appearance}>
                 <SidebarMenuButton
                     size="lg"
                     asChild
-                    className={(appearance === 'anime-light' || appearance === 'anime-dark') ? "!bg-sidebar/80 hover:!bg-sidebar/90" : "!bg-sidebar hover:!bg-sidebar-accent"}
+                    className="!bg-sidebar hover:!bg-sidebar-accent"
                 >
                     <Link href={edit()} prefetch>
                         <UserInfo user={auth.user} />
