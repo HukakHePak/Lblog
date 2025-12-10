@@ -9,6 +9,7 @@ services:
       - .:/var/www/html
       - vendor:/var/www/html/vendor
       - node_modules:/var/www/html/node_modules
+      - public:/var/www/html/public
     networks:
       - laravel
     depends_on:
@@ -49,4 +50,5 @@ networks:
 volumes:
   vendor:
   node_modules:
+  public:
   db_data:
