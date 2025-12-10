@@ -58,7 +58,10 @@
     },
     "reports": {
         "title": "Report",
-        "report": "Report"
+        "report": "Report",
+        "videoModalTitle": "Report",
+        "videoModalDescription": "Watch this short guide about reporting content.",
+        "videoNotSupported": "Your browser does not support the video tag."
     },
     "common": {
         "back": "Back",

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Head, usePage, router } from '@inertiajs/react';
 import { type SharedData } from '@/types';
 import { PublicLayout } from '@/layouts/public-layout';
@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 import BackButton from '@/components/back-button';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
+// import the video from the resources folder using a stable relative path
+import complainVideo from '../../../videos/complain.mp4';
 import { Textarea } from '@/components/ui/textarea';
 import AvatarWithName from '@/components/avatar-with-name';
 
@@ -22,6 +24,60 @@ export default function CommentsPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [reportTarget, setReportTarget] = useState<any>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  function handleVideoClick() {
+    const v = videoRef.current;
+    if (!v) return;
+    try {
+      if (v.requestFullscreen) {
+        v.requestFullscreen();
+      } else if ((v as any).webkitEnterFullscreen) {
+        // Safari iOS
+        (v as any).webkitEnterFullscreen();
+      }
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // Open report modal and set target (wraps setState so we can consistently use it)
+  function openReport(target: any) {
+    setReportTarget(target);
+    setIsReportOpen(true);
+  }
+
+  // When the report dialog opens, attempt to autoplay and request fullscreen.
+  useEffect(() => {
+    if (!isReportOpen) return;
+    const v = videoRef.current;
+    if (!v) return;
+
+    const tryPlayAndFullscreen = async () => {
+      try {
+        // Try to play with normal settings first (user click opened the dialog)
+        await v.play();
+        if (v.requestFullscreen) await v.requestFullscreen();
+        return;
+      } catch (e) {
+        try {
+          // Fallback: mute and try autoplay (many browsers allow muted autoplay)
+          v.muted = true;
+          await v.play();
+          if (v.requestFullscreen) await v.requestFullscreen();
+        } catch (er) {
+          // give up silently — user can click the video to fullscreen
+        }
+      }
+    };
+
+    // small timeout to ensure the dialog/DOM is ready
+    const t = window.setTimeout(() => {
+      tryPlayAndFullscreen();
+    }, 100);
+
+    return () => window.clearTimeout(t);
+  }, [isReportOpen]);
 
   function sendPostVote(value: number) {
     fetch(`/posts/${post.id}/vote`, {
@@ -289,21 +345,23 @@ export default function CommentsPage() {
                 </DialogHeader>
                 <div className="py-4">
                   <div className="flex flex-col items-center gap-4">
-                    {/* Simple illustrative SVG image inside modal */}
-                    <svg width="200" height="120" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" className="rounded border">
-                      <rect width="200" height="120" fill="#f8fafc"/>
-                      <g transform="translate(20,20)" fill="#f97316">
-                        <circle cx="40" cy="30" r="10" />
-                        <rect x="30" y="48" width="20" height="4" fill="#f97316" />
-                      </g>
-                      <text x="110" y="70" fontSize="14" textAnchor="middle" fill="#111827">Report preview</text>
-                    </svg>
+                    {/* Video preview for report — place `complain.mp4` in `resources/videos/complain.mp4` (Vite will process it) */}
+                    <div className="w-full max-w-md">
+                      <video
+                        ref={videoRef}
+                        onClick={handleVideoClick}
+                        controls
+                        className="w-full h-auto rounded border bg-black cursor-pointer"
+                        poster="/images/video-poster.png"
+                      >
+                        <source src={complainVideo} type="video/mp4" />
+                        {t('reports.videoNotSupported', 'Your browser does not support the video tag.')}
+                      </video>
+                    </div>
 
-                    <div className="text-sm text-[#6b6b68]">Комментарий: {reportTarget?.id ?? '-'}</div>
-                    <div className="flex gap-2">
-                      <DialogClose asChild>
-                        <Button variant="outline">{t('common.close', 'Закрыть')}</Button>
-                      </DialogClose>
+                    {/* Optional description for the video modal */}
+                    <div className="text-sm text-[#6b6b68]">
+                      {t('reports.videoModalDescription', 'Watch this short guide about reporting content.')}
                     </div>
                   </div>
                 </div>
