@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Illuminate\Http\JsonResponse;
 
 class ProfileController extends Controller
 {
@@ -35,10 +36,9 @@ class ProfileController extends Controller
         // Fill basic validated fields
         $user->fill($request->validated());
 
-        // Handle avatar upload
+        // Handle avatar upload (file or already uploaded via AJAX)
         if ($request->hasFile('avatar')) {
             $path = $request->file('avatar')->store('avatars', 'public');
-            // delete previous avatar if it exists in public disk
             if ($user->avatar) {
                 $prev = preg_replace('#^/storage/#', '', $user->avatar);
                 if (Storage::disk('public')->exists($prev)) {
@@ -46,9 +46,13 @@ class ProfileController extends Controller
                 }
             }
             $user->avatar = Storage::url($path);
+        } elseif ($request->filled('avatar_uploaded')) {
+            // frontend uploaded via AJAX and returned a storage path
+            $uploaded = $request->input('avatar_uploaded');
+            $user->avatar = Storage::url($uploaded);
         }
 
-        // Handle cover upload
+        // Handle cover upload (file or already uploaded via AJAX)
         if ($request->hasFile('cover')) {
             $path = $request->file('cover')->store('covers', 'public');
             if ($user->cover) {
@@ -58,6 +62,9 @@ class ProfileController extends Controller
                 }
             }
             $user->cover = Storage::url($path);
+        } elseif ($request->filled('cover_uploaded')) {
+            $uploaded = $request->input('cover_uploaded');
+            $user->cover = Storage::url($uploaded);
         }
 
         if ($user->isDirty('email')) {
@@ -67,6 +74,28 @@ class ProfileController extends Controller
         $user->save();
 
         return to_route('profile.edit');
+    }
+
+    /**
+     * Handle immediate AJAX uploads from profile page.
+     */
+    public function upload(Request $request): JsonResponse
+    {
+        $request->validate([
+            'file' => ['required', 'image', 'max:8192'],
+            'field' => ['required', 'in:avatar,cover'],
+        ]);
+
+        $field = $request->input('field');
+        $disk = 'public';
+        $dir = $field === 'avatar' ? 'avatars' : 'covers';
+
+        $path = $request->file('file')->store($dir, $disk);
+
+        return response()->json([
+            'path' => $path,
+            'url' => Storage::url($path),
+        ]);
     }
 
     /**

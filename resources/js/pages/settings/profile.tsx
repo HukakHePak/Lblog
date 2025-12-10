@@ -31,6 +31,10 @@ export default function Profile({
     const avatarInputRef = useRef<HTMLInputElement | null>(null);
     const coverInputRef = useRef<HTMLInputElement | null>(null);
     const createdUrlsRef = useRef<string[]>([]);
+    const [avatarUploadProgress, setAvatarUploadProgress] = useState<number | null>(null);
+    const [coverUploadProgress, setCoverUploadProgress] = useState<number | null>(null);
+    const [avatarUploadedPath, setAvatarUploadedPath] = useState<string | undefined>(undefined);
+    const [coverUploadedPath, setCoverUploadedPath] = useState<string | undefined>(undefined);
 
     const [avatarPreview, setAvatarPreview] = useState<string | undefined>(
         // prefer current user avatar if present
@@ -47,6 +51,20 @@ export default function Profile({
         const url = URL.createObjectURL(file);
         createdUrlsRef.current.push(url);
         setAvatarPreview(url);
+        // start AJAX upload
+        uploadFile(file, 'avatar')
+            .then((res) => {
+                if (res?.path) {
+                    setAvatarUploadedPath(res.path);
+                }
+                if (res?.url) {
+                    setAvatarPreview(res.url);
+                }
+            })
+            .catch(() => {
+                // leave local preview
+            })
+            .finally(() => setAvatarUploadProgress(null));
     }
 
     function onCoverChange(e: ChangeEvent<HTMLInputElement>) {
@@ -56,6 +74,57 @@ export default function Profile({
         const url = URL.createObjectURL(file);
         createdUrlsRef.current.push(url);
         setCoverPreview(url);
+        uploadFile(file, 'cover')
+            .then((res) => {
+                if (res?.path) {
+                    setCoverUploadedPath(res.path);
+                }
+                if (res?.url) {
+                    setCoverPreview(res.url);
+                }
+            })
+            .catch(() => {})
+            .finally(() => setCoverUploadProgress(null));
+    }
+
+    function uploadFile(file: File, field: 'avatar' | 'cover') {
+        return new Promise<{ path?: string; url?: string }>((resolve, reject) => {
+            const form = new FormData();
+            form.append('file', file);
+            form.append('field', field);
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '/settings/profile/upload');
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+            const tokenMeta = document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null;
+            if (tokenMeta?.content) {
+                xhr.setRequestHeader('X-CSRF-TOKEN', tokenMeta.content);
+            }
+
+            xhr.upload.onprogress = (e) => {
+                if (!e.lengthComputable) return;
+                const pct = Math.round((e.loaded / e.total) * 100);
+                if (field === 'avatar') setAvatarUploadProgress(pct);
+                else setCoverUploadProgress(pct);
+            };
+
+            xhr.onload = () => {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    try {
+                        const json = JSON.parse(xhr.responseText);
+                        resolve(json);
+                    } catch (e) {
+                        reject(e);
+                    }
+                } else {
+                    reject(new Error('Upload failed'));
+                }
+            };
+
+            xhr.onerror = () => reject(new Error('Upload error'));
+
+            xhr.send(form);
+        });
     }
 
     useEffect(() => {
@@ -124,6 +193,11 @@ export default function Profile({
                                                     className="sr-only"
                                                     onChange={onAvatarChange}
                                                 />
+                                                {avatarUploadProgress !== null && (
+                                                    <div className="absolute inset-0 flex items-center justify-center bg-black/25">
+                                                        <div className="w-16 text-white text-sm font-medium">{avatarUploadProgress}%</div>
+                                                    </div>
+                                                )}
                                             </div>
                                             <button type="button" className="mt-2 text-sm text-neutral-500 underline" onClick={() => avatarInputRef.current?.click()}>{t('settings.profile.form.changeAvatar')}</button>
                                         </div>
@@ -150,6 +224,11 @@ export default function Profile({
                                                 className="sr-only"
                                                 onChange={onCoverChange}
                                             />
+                                            {coverUploadProgress !== null && (
+                                                <div className="absolute inset-0 flex items-center justify-center bg-black/25">
+                                                    <div className="text-white text-sm font-medium">{coverUploadProgress}%</div>
+                                                </div>
+                                            )}
                                         </div>
                                         <p className="mt-2 text-sm text-neutral-500">{t('settings.profile.form.coverHelp')}</p>
                                     </div>
@@ -235,6 +314,13 @@ export default function Profile({
                                         </p>
                                     </Transition>
                                 </div>
+                                {/* Hidden inputs populated after successful AJAX upload so the server knows the stored path */}
+                                {avatarUploadedPath && (
+                                    <input type="hidden" name="avatar_uploaded" value={avatarUploadedPath} />
+                                )}
+                                {coverUploadedPath && (
+                                    <input type="hidden" name="cover_uploaded" value={coverUploadedPath} />
+                                )}
                             </>
                         )}
                     </Form>
