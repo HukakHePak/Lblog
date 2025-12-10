@@ -68,7 +68,7 @@ export default function Index({ posts }: Props) {
                             {t('posts.managePosts')}
                         </p>
                     </div>
-                    <Button asChild>
+                    <Button asChild variant="outline">
                         <Link href="/posts/create">
                             <Plus className="mr-2 h-4 w-4" />
                             {t('posts.createPost')}
@@ -88,7 +88,7 @@ export default function Index({ posts }: Props) {
                             <p className="text-muted-foreground mb-4">
                                 {t('posts.noPosts')}
                             </p>
-                            <Button asChild>
+                            <Button asChild variant="outline">
                                 <Link href={create()}>
                                     <Plus className="mr-2 h-4 w-4" />
                                     {t('posts.createFirstPost')}

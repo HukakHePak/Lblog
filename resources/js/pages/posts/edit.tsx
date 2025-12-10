@@ -114,7 +114,7 @@ export default function Edit({ post }: Props) {
                     </div>
 
                     <div className="flex gap-4">
-                        <Button type="submit" disabled={processing}>
+                        <Button type="submit" variant="outline" disabled={processing}>
                             <Save className="mr-2 h-4 w-4" />
                             {processing ? t('posts.saving') : t('posts.saveChanges')}
                         </Button>

@@ -115,6 +115,7 @@ export default function Profile({
 
                                 <div className="flex items-center gap-4">
                                     <Button
+                                        variant="outline"
                                         disabled={processing}
                                         data-test="update-profile-button"
                                     >

@@ -11,7 +11,6 @@ import { type SharedData } from '@/types';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 interface User {
@@ -103,7 +102,7 @@ export default function Show({ user, canMessage }: Props) {
                                 {canMessage && (
                                     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                                         <DialogTrigger asChild>
-                                            <Button>
+                                            <Button variant="outline">
                                                 <MessageCircle className="h-4 w-4 mr-2" />
                                                 {t('users.sendMessage')}
                                             </Button>
@@ -114,13 +113,12 @@ export default function Show({ user, canMessage }: Props) {
                                             </DialogHeader>
                                             <form onSubmit={handleSendMessage} className="space-y-4">
                                                 <div>
-                                                    <Label htmlFor="message">{t('users.message')}</Label>
                                                     <Textarea
                                                         id="message"
                                                         value={message}
                                                         onChange={(e) => setMessage(e.target.value)}
                                                         placeholder={t('users.typeYourMessage')}
-                                                        rows={4}
+                                                        rows={6}
                                                         required
                                                     />
                                                 </div>
@@ -128,7 +126,7 @@ export default function Show({ user, canMessage }: Props) {
                                                     <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                                                         {t('users.cancel')}
                                                     </Button>
-                                                    <Button type="submit">{t('users.send')}</Button>
+                                                    <Button type="submit" variant="outline">{t('users.send')}</Button>
                                                 </div>
                                             </form>
                                         </DialogContent>
