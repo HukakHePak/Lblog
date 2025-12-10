@@ -20,6 +20,7 @@ interface User {
     name: string;
     email: string;
     avatar?: string;
+    cover?: string;
     created_at: string;
     posts: Post[];
 }
@@ -79,64 +80,138 @@ export default function Show({ user, canMessage }: Props) {
                             </Button>
                         </div>
                         {/* User Profile Header */}
-                        <Card className="mb-8">
-                        <CardHeader>
-                            <div className="flex items-center space-x-4">
-                                <Avatar className="h-20 w-20">
-                                    <AvatarImage src={user.avatar} alt={user.name} />
-                                    <AvatarFallback>
-                                        <UserIcon className="h-10 w-10" />
-                                    </AvatarFallback>
-                                </Avatar>
-                                <div className="flex-1">
-                                    <CardTitle className="text-2xl">{user.name}</CardTitle>
-                                    <p className="text-muted-foreground">{user.email}</p>
-                                    <div className="flex items-center space-x-4 mt-2">
-                                        <div className="flex items-center space-x-1 text-sm text-muted-foreground">
-                                            <Calendar className="h-4 w-4" />
-                                            <span>{t('users.joined')} {new Date(user.created_at).toLocaleDateString()}</span>
+                        <Card
+            className={"mb-8 overflow-hidden " + (user.cover ? 'relative h-48' : '')}
+            style={user.cover ? { backgroundImage: `url(${user.cover})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
+        >
+            {user.cover ? (
+                // Use Card background for cover; overlay for readability
+                <div className="absolute inset-0">
+                    <div className="w-full h-full bg-white/40 dark:bg-black/40">
+                        <CardHeader className="h-full">
+                            <div className="flex h-full justify-between items-center">
+                                <div className="flex items-center space-x-4 px-6 py-6">
+                                    <Avatar className="h-24 w-24 shadow-lg">
+                                        {user.avatar ? (
+                                            <AvatarImage src={user.avatar} alt={user.name} />
+                                        ) : (
+                                            <AvatarFallback>
+                                                <UserIcon className="h-10 w-10" />
+                                            </AvatarFallback>
+                                        )}
+                                    </Avatar>
+                                    <div className="px-4 py-2 rounded-md">
+                                        <CardTitle className="text-3xl font-semibold text-neutral-900 dark:text-white">{user.name}</CardTitle>
+                                                                        <p className="text-sm font-medium text-neutral-800 dark:text-white">{user.email}</p>
+                                        <div className="flex items-center space-x-4 mt-2">
+                                            <div className="flex items-center space-x-1 text-sm font-medium text-neutral-800 dark:text-white/90">
+                                                <Calendar className="h-4 w-4" />
+                                                <span>{t('users.joined')} {new Date(user.created_at).toLocaleDateString()}</span>
+                                            </div>
+                                            <Badge variant="secondary">
+                                                {user.posts.length} {t('users.posts')}
+                                            </Badge>
                                         </div>
-                                        <Badge variant="secondary">
-                                            {user.posts.length} {t('users.posts')}
-                                        </Badge>
                                     </div>
                                 </div>
-                                {canMessage && (
-                                    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                                        <DialogTrigger asChild>
-                                            <Button variant="outline">
-                                                <MessageCircle className="h-4 w-4 mr-2" />
-                                                {t('users.sendMessage')}
-                                            </Button>
-                                        </DialogTrigger>
-                                        <DialogContent>
-                                            <DialogHeader>
-                                                <DialogTitle>{t('users.sendMessageTo')} {user.name}</DialogTitle>
-                                            </DialogHeader>
-                                            <form onSubmit={handleSendMessage} className="space-y-4">
-                                                <div>
-                                                    <Textarea
-                                                        id="message"
-                                                        value={message}
-                                                        onChange={(e) => setMessage(e.target.value)}
-                                                        placeholder={t('users.typeYourMessage')}
-                                                        rows={6}
-                                                        required
-                                                    />
-                                                </div>
-                                                <div className="flex justify-end space-x-2">
-                                                    <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                                                        {t('users.cancel')}
-                                                    </Button>
-                                                    <Button type="submit" variant="outline">{t('users.send')}</Button>
-                                                </div>
-                                            </form>
-                                        </DialogContent>
-                                    </Dialog>
-                                )}
+                                <div className="pr-6">
+                                    {canMessage && (
+                                        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                                            <DialogTrigger asChild>
+                                                <Button variant="ghost" className="border border-black dark:border-white">
+                                                    <MessageCircle className="h-4 w-4 mr-2" />
+                                                    {t('users.sendMessage')}
+                                                </Button>
+                                            </DialogTrigger>
+                                            <DialogContent>
+                                                <DialogHeader>
+                                                    <DialogTitle>{t('users.sendMessageTo')} {user.name}</DialogTitle>
+                                                </DialogHeader>
+                                                <form onSubmit={handleSendMessage} className="space-y-4">
+                                                    <div>
+                                                        <Textarea
+                                                            id="message"
+                                                            value={message}
+                                                            onChange={(e) => setMessage(e.target.value)}
+                                                            placeholder={t('users.typeYourMessage')}
+                                                            rows={6}
+                                                            required
+                                                        />
+                                                    </div>
+                                                    <div className="flex justify-end space-x-2">
+                                                        <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                                                            {t('users.cancel')}
+                                                        </Button>
+                                                        <Button type="submit" variant="outline">{t('users.send')}</Button>
+                                                    </div>
+                                                </form>
+                                            </DialogContent>
+                                        </Dialog>
+                                    )}
+                                </div>
                             </div>
                         </CardHeader>
-                    </Card>
+                    </div>
+                </div>
+            ) : (
+                                <CardHeader>
+                                    <div className="flex items-center space-x-4">
+                                        <Avatar className="h-20 w-20">
+                                            <AvatarImage src={user.avatar} alt={user.name} />
+                                            <AvatarFallback>
+                                                <UserIcon className="h-10 w-10" />
+                                            </AvatarFallback>
+                                        </Avatar>
+                                        <div className="flex-1">
+                                            <CardTitle className="text-3xl font-semibold">{user.name}</CardTitle>
+                                            <p className="text-sm font-medium text-muted-foreground">{user.email}</p>
+                                            <div className="flex items-center space-x-4 mt-2">
+                                                <div className="flex items-center space-x-1 text-sm font-medium text-muted-foreground">
+                                                    <Calendar className="h-4 w-4" />
+                                                    <span>{t('users.joined')} {new Date(user.created_at).toLocaleDateString()}</span>
+                                                </div>
+                                                <Badge variant="secondary">
+                                                    {user.posts.length} {t('users.posts')}
+                                                </Badge>
+                                            </div>
+                                        </div>
+                                        {canMessage && (
+                                            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                                                    <DialogTrigger asChild>
+                                                        <Button variant="ghost" className="border border-black dark:border-white">
+                                                            <MessageCircle className="h-4 w-4 mr-2" />
+                                                            {t('users.sendMessage')}
+                                                        </Button>
+                                                    </DialogTrigger>
+                                                <DialogContent>
+                                                    <DialogHeader>
+                                                        <DialogTitle>{t('users.sendMessageTo')} {user.name}</DialogTitle>
+                                                    </DialogHeader>
+                                                    <form onSubmit={handleSendMessage} className="space-y-4">
+                                                        <div>
+                                                            <Textarea
+                                                                id="message"
+                                                                value={message}
+                                                                onChange={(e) => setMessage(e.target.value)}
+                                                                placeholder={t('users.typeYourMessage')}
+                                                                rows={6}
+                                                                required
+                                                            />
+                                                        </div>
+                                                        <div className="flex justify-end space-x-2">
+                                                            <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                                                                {t('users.cancel')}
+                                                            </Button>
+                                                            <Button type="submit" variant="outline">{t('users.send')}</Button>
+                                                        </div>
+                                                    </form>
+                                                </DialogContent>
+                                            </Dialog>
+                                        )}
+                                    </div>
+                                </CardHeader>
+                            )}
+                        </Card>
 
                     {/* User's Posts */}
                         <section className="overflow-visible">

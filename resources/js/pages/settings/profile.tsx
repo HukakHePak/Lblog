@@ -8,6 +8,7 @@ import HeadingSmall from '@/components/heading-small';
 import InputError from '@/components/input-error';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
@@ -179,11 +180,21 @@ export default function Profile({
     }, []);
 
     async function removeField(field: 'avatar' | 'cover') {
-        const confirmMsg = field === 'avatar' ? t('settings.profile.form.removeAvatarConfirm') : t('settings.profile.form.removeCoverConfirm');
-        // fallback confirm text if i18n key missing
-        const ok = window.confirm(typeof confirmMsg === 'string' ? confirmMsg : 'Are you sure?');
-        if (!ok) return;
+        // This function is now used to open the confirmation dialog (see below)
+        // Actual removal is handled by `performRemoveField` to allow modal confirmation.
+        openRemoveDialog(field);
+    }
 
+    // Controlled dialog state for remove confirmation
+    const [removeDialogOpen, setRemoveDialogOpen] = useState(false);
+    const [pendingRemoveField, setPendingRemoveField] = useState<'avatar' | 'cover' | null>(null);
+
+    function openRemoveDialog(field: 'avatar' | 'cover') {
+        setPendingRemoveField(field);
+        setRemoveDialogOpen(true);
+    }
+
+    async function performRemoveField(field: 'avatar' | 'cover') {
         try {
             const tokenMeta = document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null;
             const headers: Record<string, string> = { 'X-Requested-With': 'XMLHttpRequest' };
@@ -217,6 +228,9 @@ export default function Profile({
             }
         } catch (e) {
             // ignore
+        } finally {
+            setRemoveDialogOpen(false);
+            setPendingRemoveField(null);
         }
     }
 
@@ -443,7 +457,25 @@ export default function Profile({
                         )}
                     </Form>
 
-                    <Separator />
+                            {/* Remove confirmation dialog (used for avatar/cover removal) */}
+                            <Dialog open={removeDialogOpen} onOpenChange={setRemoveDialogOpen}>
+                                <DialogContent>
+                                    <DialogTitle>
+                                        {t('settings.profile.form.removeDialogTitle')}
+                                    </DialogTitle>
+                                    <div className="text-sm text-muted-foreground">
+                                        {pendingRemoveField === 'avatar' ? t('settings.profile.form.removeAvatarConfirm') : t('settings.profile.form.removeCoverConfirm')}
+                                    </div>
+                                    <div className="mt-4 flex justify-end gap-2">
+                                        <DialogClose asChild>
+                                            <Button variant="secondary" onClick={() => setRemoveDialogOpen(false)}>{t('settings.profile.form.removeDialogCancel')}</Button>
+                                        </DialogClose>
+                                        <Button variant="destructive" onClick={() => pendingRemoveField && performRemoveField(pendingRemoveField)}>{t('settings.profile.form.removeDialogConfirm')}</Button>
+                                    </div>
+                                </DialogContent>
+                            </Dialog>
+
+                                <Separator />
 
                     <DeleteUser />
                 </div>

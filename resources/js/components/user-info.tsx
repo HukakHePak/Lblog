@@ -19,7 +19,7 @@ export function UserInfo({
                     {getInitials(user.name)}
                 </AvatarFallback>
             </Avatar>
-            <div className="grid flex-1 text-left text-base leading-tight group-data-[collapsible=icon]:hidden">
+            <div className="grid flex-1 text-left text-base leading-tight group-data-[collapsible=icon]:hidden ml-3">
                 <span className="truncate font-semibold">{user.name}</span>
                 {showEmail && (
                     <span className="truncate text-xs text-muted-foreground">
