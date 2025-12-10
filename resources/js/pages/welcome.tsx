@@ -82,7 +82,7 @@ export default function Welcome({
                     )}
 
                     {/* Posts Section */}
-                    <section className="overflow-y-auto">
+                    <section className="overflow-visible">
 
                         {posts.length === 0 ? (
                             <div className="text-center py-12">
@@ -102,7 +102,7 @@ export default function Welcome({
                                 {posts.map((post) => (
                                     <Card
                                         key={post.id}
-                                        className="w-full hover:shadow-lg transition-shadow cursor-pointer"
+                                        className="w-full hover:shadow-lg dark:hover:shadow-[0_10px_15px_rgba(0,0,0,0.6)] transition-shadow cursor-pointer"
                                         onClick={() => router.visit(`/posts/${post.id}?from=home`)}
                                     >
                                         <CardHeader>

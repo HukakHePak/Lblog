@@ -69,7 +69,7 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
                             <Button asChild variant="ghost" className="mb-4">
                                 <Link href={backUrl}>
                                     <ArrowLeft className="h-4 w-4 mr-2" />
-                                    {backText}
+                                    {t('users.back')}
                                 </Link>
                             </Button>
 

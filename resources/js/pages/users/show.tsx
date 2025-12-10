@@ -69,7 +69,7 @@ export default function Show({ user, canMessage }: Props) {
             <Head title={`${user.name} - ${t('users.profile')}`} />
 
             <PublicLayout>
-                <div className="container mx-auto px-4 py-8">
+                <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8 pb-20">
                     <div className="max-w-4xl mx-auto">
                         <div className="mb-4">
                             <Button variant="ghost" onClick={() => window.history.back()}>
@@ -139,52 +139,48 @@ export default function Show({ user, canMessage }: Props) {
                     </Card>
 
                     {/* User's Posts */}
-                    <div className="space-y-6">
-                        <h2 className="text-xl font-semibold">{t('users.postsBy')} {user.name}</h2>
-                        {user.posts.length === 0 ? (
-                            <Card>
-                                <CardContent className="py-8 text-center text-muted-foreground">
-                                    {t('users.noPostsYet')}
-                                </CardContent>
-                            </Card>
-                        ) : (
-                            user.posts.map((post) => (
-                                <Card
-                                    key={post.id}
-                                    className="w-full hover:shadow-lg transition-shadow cursor-pointer"
-                                    onClick={() => router.visit(`/posts/${post.id}?from=profile`)}
-                                >
-                                    <CardHeader>
-                                        <CardTitle className="text-xl mb-4">{post.title}</CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="text-[#1b1b18] dark:text-[#EDEDEC] whitespace-pre-wrap mb-4">
-                                            { (post as any).short_content || getExcerpt(post.content) }
-                                        </div>
-                                        <div className="flex items-center justify-between text-sm text-[#706f6c] dark:text-[#A1A09A]">
-                                            <Link href={`/users/${user.id}`} className="flex items-center gap-2">
-                                                <Avatar className="h-6 w-6">
-                                                    <AvatarImage src={user.avatar} alt={user.name} />
-                                                    <AvatarFallback className="text-xs">{user.name.charAt(0).toUpperCase()}</AvatarFallback>
-                                                </Avatar>
-                                                {user.name}{auth?.user && auth.user.id === user.id ? ` ${t('users.me')}` : ''}
-                                            </Link>
-                                            <div className="flex items-center gap-4">
-                                                <span className="border border-gray-300 dark:border-gray-600 px-2 py-1 rounded">
-                                                    {translateCategory((post as any).category || '')}
-                                                </span>
-                                                <span>
-                                                    {new Date(post.created_at).toLocaleDateString(i18n.language === 'ru' ? 'ru-RU' : 'en-US')}
-                                                </span>
-                                            </div>
-                                        </div>
+                        <section className="overflow-visible">
+                            <h2 className="text-xl font-semibold mb-6">{t('users.postsBy')} {user.name}</h2>
+
+                            {user.posts.length === 0 ? (
+                                <Card>
+                                    <CardContent className="py-8 text-center text-muted-foreground">
+                                        {t('users.noPostsYet')}
                                     </CardContent>
                                 </Card>
-                            ))
-                        )}
+                            ) : (
+                                <div className="max-w-4xl mx-auto flex flex-col gap-6">
+                                    {user.posts.map((post) => (
+                                        <Card
+                                            key={post.id}
+                                            className="w-full hover:shadow-lg dark:hover:shadow-[0_10px_15px_rgba(0,0,0,0.6)] transition-shadow cursor-pointer"
+                                            onClick={() => router.visit(`/posts/${post.id}?from=profile`)}
+                                        >
+                                            <CardHeader>
+                                                <CardTitle className="text-xl mb-4">{post.title}</CardTitle>
+                                            </CardHeader>
+                                            <CardContent>
+                                                <div className="text-[#1b1b18] dark:text-[#EDEDEC] whitespace-pre-wrap mb-4">
+                                                    {(post as any).short_content || getExcerpt(post.content)}
+                                                </div>
+                                                <div className="flex items-center justify-end text-sm text-[#706f6c] dark:text-[#A1A09A]">
+                                                    <div className="flex items-center gap-4">
+                                                        <span className="border border-gray-300 dark:border-gray-600 px-2 py-1 rounded">
+                                                            {translateCategory((post as any).category || '')}
+                                                        </span>
+                                                        <span>
+                                                            {new Date(post.created_at).toLocaleDateString(i18n.language === 'ru' ? 'ru-RU' : 'en-US')}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
                     </div>
-                    </div>
-                </div>
+                </main>
             </PublicLayout>
         </>
     );
