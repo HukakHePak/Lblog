@@ -6,11 +6,13 @@ interface Props {
   description?: React.ReactNode
   actions?: React.ReactNode
   children: React.ReactNode
+  fullWidth?: boolean
+  className?: string
 }
 
-export default function PageWithSidebar({ title, description, actions, children }: Props) {
+export default function PageWithSidebar({ title, description, actions, children, fullWidth = false, className }: Props) {
   return (
-    <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4 max-w-4xl">
+    <div className={"flex flex-1 flex-col gap-4 rounded-xl p-4 " + (fullWidth ? 'w-full h-screen' : 'max-w-4xl') + (className ? ' ' + className : '')}>
       {title && (
         <div className="flex items-center justify-between">
           <div>
@@ -21,7 +23,7 @@ export default function PageWithSidebar({ title, description, actions, children 
         </div>
       )}
 
-      <div className="w-full">{children}</div>
+      <div className="w-full min-h-0">{children}</div>
     </div>
   )
 }

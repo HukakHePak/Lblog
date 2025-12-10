@@ -61,7 +61,9 @@
     "messages": {
         "inbox": "Inbox",
         "inboxDescription": "Your conversations",
-        "noMessages": "No messages yet"
+        "chat": "Chat",
+        "noMessages": "No messages yet",
+        "backToInbox": "Back to messages"
     },
     "settings": {
         "profile": {

@@ -30,8 +30,8 @@ export default function Messages() {
     ];
 
     const openConversation = (id: number) => {
-        // navigate to the conversation thread; the thread view will be handled server-side
-        router.visit(`/messages?user=${id}`);
+        // navigate to the conversation thread page
+        router.visit(`/messages/${id}`);
     };
 
     const getInitials = (name?: string) => {
