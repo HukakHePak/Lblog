@@ -17,15 +17,19 @@ export function LanguageInitializer() {
     const { auth } = usePage<SharedData>().props;
 
     useEffect(() => {
+        // Prefer a user-specific language when available, otherwise fall back
+        // to the global language key. This ensures authenticated users still
+        // get the global preference if their personal key is missing.
+        const globalLang = localStorage.getItem('i18nextLng') || 'en';
         if (auth?.user?.id) {
             const userKey = `i18nextLng_${auth.user.id}`;
             const savedLang = localStorage.getItem(userKey);
-            if (savedLang && savedLang !== i18n.language) {
-                i18n.changeLanguage(savedLang);
+            const langToUse = savedLang || globalLang;
+            if (langToUse && langToUse !== i18n.language) {
+                i18n.changeLanguage(langToUse);
             }
         } else {
             // For non-authenticated users, use global language
-            const globalLang = localStorage.getItem('i18nextLng') || 'en';
             if (globalLang !== i18n.language) {
                 i18n.changeLanguage(globalLang);
             }

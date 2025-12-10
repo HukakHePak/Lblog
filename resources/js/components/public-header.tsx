@@ -58,13 +58,13 @@ export function PublicHeader({ navType = 'welcome' }: PublicHeaderProps) {
         return auth.user ? (
             <>
                 <Button variant="outline" asChild>
-                    <Link href="/dashboard">
-                        {t('navigation.home')}
-                    </Link>
-                </Button>
-                <Button asChild>
                     <Link href="/posts">
                         {t('navigation.myPosts')}
+                    </Link>
+                </Button>
+                <Button variant="outline" asChild>
+                    <Link href="/settings/profile">
+                        {t('navigation.profile')}
                     </Link>
                 </Button>
             </>

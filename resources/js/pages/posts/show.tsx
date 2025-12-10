@@ -61,7 +61,7 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
                     rel="stylesheet"
                 />
             </Head>
-            <PublicLayout navType="show">
+            <PublicLayout>
                 {/* Main Content */}
                 <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8 pb-20">
                     <div className="mx-auto max-w-4xl">
@@ -91,7 +91,7 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
                                     <AvatarImage src={post.user.avatar} alt={post.user.name} />
                                     <AvatarFallback>{post.user.name.charAt(0).toUpperCase()}</AvatarFallback>
                                 </Avatar>
-                                {post.user.name}
+                                {post.user.name}{auth?.user && post.user.id === auth.user.id ? ` ${t('users.me')}` : ''}
                             </Link>
                         </div>
 

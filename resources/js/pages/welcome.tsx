@@ -120,7 +120,7 @@ export default function Welcome({
                                                         <AvatarImage src={post.user.avatar} alt={post.user.name} />
                                                         <AvatarFallback className="text-xs">{post.user.name.charAt(0).toUpperCase()}</AvatarFallback>
                                                     </Avatar>
-                                                    {post.user.name}
+                                                    {post.user.name}{auth?.user && post.user.id === auth.user.id ? ` ${t('users.me')}` : ''}
                                                 </Link>
                                                 <div className="flex items-center gap-4">
                                                     <span className="border border-gray-300 dark:border-gray-600 px-2 py-1 rounded">

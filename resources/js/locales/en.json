@@ -242,6 +242,8 @@
         "send": "Send",
         "postsBy": "Posts by",
         "noPostsYet": "No posts yet.",
-        "readMore": "Read More"
+        "readMore": "Read More",
+        "back": "Back",
+        "me": "(me)"
     }
 }
