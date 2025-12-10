@@ -35,6 +35,8 @@ export default function Profile({
     const [coverUploadProgress, setCoverUploadProgress] = useState<number | null>(null);
     const [avatarUploadedPath, setAvatarUploadedPath] = useState<string | undefined>(undefined);
     const [coverUploadedPath, setCoverUploadedPath] = useState<string | undefined>(undefined);
+    const [avatarSavedNow, setAvatarSavedNow] = useState(false);
+    const [coverSavedNow, setCoverSavedNow] = useState(false);
 
     const [avatarPreview, setAvatarPreview] = useState<string | undefined>(
         // prefer current user avatar if present
@@ -44,6 +46,31 @@ export default function Profile({
         (auth.user && (auth.user as any).cover) ?? undefined
     );
 
+    // Normalize initial preview URLs on mount so leading-slash URLs become absolute
+    useEffect(() => {
+        try {
+            const origin = typeof window !== 'undefined' ? window.location.origin : '';
+            if (auth?.user) {
+                const a = (auth.user as any).avatar;
+                const c = (auth.user as any).cover;
+                if (a) {
+                    setAvatarPreview((prev) => {
+                        if (prev) return prev; // keep any existing (e.g. file object URL)
+                        return a.startsWith('/') ? `${origin}${a}` : a;
+                    });
+                }
+                if (c) {
+                    setCoverPreview((prev) => {
+                        if (prev) return prev;
+                        return c.startsWith('/') ? `${origin}${c}` : c;
+                    });
+                }
+            }
+        } catch (e) {
+            // ignore in SSR or unexpected cases
+        }
+    }, []);
+
     function onAvatarChange(e: ChangeEvent<HTMLInputElement>) {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -51,11 +78,17 @@ export default function Profile({
         const url = URL.createObjectURL(file);
         createdUrlsRef.current.push(url);
         setAvatarPreview(url);
+        setAvatarSavedNow(false);
+        // mark upload as started so the Save button can be disabled
+        setAvatarUploadProgress(0);
         // start AJAX upload
         uploadFile(file, 'avatar')
             .then((res) => {
                 if (res?.path) {
                     setAvatarUploadedPath(res.path);
+                    // briefly show saved indicator
+                    setAvatarSavedNow(true);
+                    setTimeout(() => setAvatarSavedNow(false), 3000);
                 }
                 if (res?.url) {
                     setAvatarPreview(res.url);
@@ -74,10 +107,15 @@ export default function Profile({
         const url = URL.createObjectURL(file);
         createdUrlsRef.current.push(url);
         setCoverPreview(url);
+        setCoverSavedNow(false);
+        // mark upload as started so the Save button can be disabled
+        setCoverUploadProgress(0);
         uploadFile(file, 'cover')
             .then((res) => {
                 if (res?.path) {
                     setCoverUploadedPath(res.path);
+                    setCoverSavedNow(true);
+                    setTimeout(() => setCoverSavedNow(false), 3000);
                 }
                 if (res?.url) {
                     setCoverPreview(res.url);
@@ -140,6 +178,48 @@ export default function Profile({
         };
     }, []);
 
+    async function removeField(field: 'avatar' | 'cover') {
+        const confirmMsg = field === 'avatar' ? t('settings.profile.form.removeAvatarConfirm') : t('settings.profile.form.removeCoverConfirm');
+        // fallback confirm text if i18n key missing
+        const ok = window.confirm(typeof confirmMsg === 'string' ? confirmMsg : 'Are you sure?');
+        if (!ok) return;
+
+        try {
+            const tokenMeta = document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null;
+            const headers: Record<string, string> = { 'X-Requested-With': 'XMLHttpRequest' };
+            if (tokenMeta?.content) headers['X-CSRF-TOKEN'] = tokenMeta.content;
+
+            const body = new URLSearchParams();
+            body.append('field', field);
+
+            const res = await fetch('/settings/profile/remove', {
+                method: 'POST',
+                headers,
+                body,
+                credentials: 'same-origin',
+            });
+
+            if (!res.ok) throw new Error('Remove failed');
+            const json = await res.json();
+
+            if (json.success) {
+                if (field === 'avatar') {
+                    setAvatarPreview(undefined);
+                    setAvatarUploadedPath(undefined);
+                    setAvatarSavedNow(true);
+                    setTimeout(() => setAvatarSavedNow(false), 3000);
+                } else {
+                    setCoverPreview(undefined);
+                    setCoverUploadedPath(undefined);
+                    setCoverSavedNow(true);
+                    setTimeout(() => setCoverSavedNow(false), 3000);
+                }
+            }
+        } catch (e) {
+            // ignore
+        }
+    }
+
     const breadcrumbs: BreadcrumbItem[] = [
         {
             title: t('settings.profile.breadcrumb'),
@@ -172,11 +252,14 @@ export default function Profile({
                                 <div className="flex flex-col gap-4 md:flex-row md:items-start">
                                     <div className="flex items-center gap-4">
                                         <div className="flex flex-col items-center">
-                                            <label className="text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">{t('settings.profile.form.avatar')}</label>
+                                            <Label htmlFor="avatar" className="mb-2">{t('settings.profile.form.avatar')}</Label>
                                             <div
                                                 className="relative cursor-pointer"
+                                                onClick={() => avatarInputRef.current?.click()}
+                                                role="button"
+                                                aria-label={t('settings.profile.form.changeAvatar')}
                                             >
-                                                <Avatar className="h-20 w-20">
+                                                <Avatar className="h-32 w-32">
                                                     {avatarPreview ? (
                                                         // eslint-disable-next-line jsx-a11y/img-redundant-alt
                                                         <AvatarImage src={avatarPreview} alt="avatar preview" />
@@ -199,12 +282,25 @@ export default function Profile({
                                                     </div>
                                                 )}
                                             </div>
-                                            <button type="button" className="mt-2 text-sm text-neutral-500 underline" onClick={() => avatarInputRef.current?.click()}>{t('settings.profile.form.changeAvatar')}</button>
+                                            {avatarSavedNow && (
+                                                <div className="mt-2 text-sm text-green-600">{t('settings.profile.form.saved')}</div>
+                                            )}
+                                            {(avatarPreview || (auth.user && (auth.user as any).avatar)) && (
+                                                <button
+                                                    type="button"
+                                                    className="mt-2 text-sm text-red-500 hover:text-red-600"
+                                                    onClick={() => removeField('avatar')}
+                                                >
+                                                    {t('settings.profile.form.remove')}
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
 
-                                    <div className="flex-1">
-                                        <label className="text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2 block">{t('settings.profile.form.cover')}</label>
+                                        <div className="flex-1">
+                                        <div className="flex justify-center">
+                                            <Label htmlFor="cover" className="mb-2 text-center">{t('settings.profile.form.cover')}</Label>
+                                        </div>
                                         <div
                                             className="relative w-full h-32 overflow-hidden rounded-md bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center cursor-pointer"
                                             onClick={() => coverInputRef.current?.click()}
@@ -215,6 +311,12 @@ export default function Profile({
                                             ) : (
                                                 <div className="text-sm text-neutral-500">{t('settings.profile.form.coverPlaceholder')}</div>
                                             )}
+                                            {/* Inline help at bottom of cover box */}
+                                            <div className="absolute bottom-0 left-0 w-full px-3 py-1 flex justify-center">
+                                                <div className="text-sm text-neutral-700 dark:text-neutral-300 bg-white/70 dark:bg-black/60 rounded px-2 py-1">
+                                                    {t('settings.profile.form.coverHelp')}
+                                                </div>
+                                            </div>
                                             <input
                                                 ref={coverInputRef}
                                                 id="cover"
@@ -230,7 +332,23 @@ export default function Profile({
                                                 </div>
                                             )}
                                         </div>
-                                        <p className="mt-2 text-sm text-neutral-500">{t('settings.profile.form.coverHelp')}</p>
+                                        
+                                        {coverSavedNow && (
+                                            <div className="mt-1 text-sm text-green-600">{t('settings.profile.form.saved')}</div>
+                                        )}
+
+                                        {/* Remove button centered under cover field */}
+                                        {(coverPreview || (auth.user && (auth.user as any).cover)) && (
+                                            <div className="flex justify-center mt-2">
+                                                <button
+                                                    type="button"
+                                                    className="text-sm text-red-500 hover:text-red-600"
+                                                    onClick={() => removeField('cover')}
+                                                >
+                                                    {t('settings.profile.form.remove')}
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                                 <div className="grid gap-2">
@@ -296,7 +414,7 @@ export default function Profile({
                                 <div className="flex items-center gap-4">
                                     <Button
                                         variant="outline"
-                                        disabled={processing}
+                                        disabled={processing || avatarUploadProgress !== null || coverUploadProgress !== null}
                                         data-test="update-profile-button"
                                     >
                                         {t('settings.profile.form.save')}
