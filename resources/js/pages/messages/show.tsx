@@ -72,7 +72,10 @@ export default function MessagesShow() {
         router.post(`/users/${activeUser.id}/message`, { message }, {
             preserveScroll: true,
             onSuccess: () => {
-                (e.currentTarget as HTMLFormElement).reset();
+                // Reset the form using the form ref to avoid accessing the stale event
+                footerRef.current?.reset();
+                // Re-run autosize to reset textarea height
+                autosize();
             }
         });
     };
@@ -116,7 +119,7 @@ export default function MessagesShow() {
                                 <div className="text-sm text-muted-foreground">{t('messages.noMessages')}</div>
                             )}
                                 {messages.map((m: any) => (
-                                    <div key={m.id} className={(m.sender_id === page.props.auth.user?.id ? 'ml-auto bg-primary text-primary-foreground' : 'mr-auto bg-secondary') + ' max-w-[50%] p-2 rounded-md'}>
+                                    <div key={m.id} className={(m.sender_id === page.props.auth.user?.id ? 'ml-auto bg-red-100 text-black dark:bg-gray-700 dark:text-white' : 'mr-auto bg-secondary') + ' max-w-[50%] p-2 rounded-md'}>
                                         <div className="text-sm break-words whitespace-pre-wrap">{m.message}</div>
                                         <div className="text-xs text-muted-foreground mt-1">{formatDate(m.created_at)}</div>
                                     </div>
@@ -133,11 +136,24 @@ export default function MessagesShow() {
                                                 placeholder={t('users.typeYourMessage')}
                                                 rows={1}
                                                 onInput={(e) => autosize(e.currentTarget)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' && !e.shiftKey) {
+                                                        e.preventDefault();
+                                                        // submit the form programmatically; requestSubmit triggers React onSubmit
+                                                        footerRef.current?.requestSubmit?.();
+                                                    }
+                                                }}
                                                 className="flex-1 h-9 min-h-[36px] rounded-md border px-3 py-2 resize-none max-h-[300px]"
                                                 style={{ height: '36px' }}
                                             />
                                             <div className="flex items-center h-full">
-                                                <Button type="submit" variant="default" className="align-middle h-9">{t('users.send')}</Button>
+                                                <Button
+                                                    type="submit"
+                                                    variant="default"
+                                                    className="align-middle h-9 bg-red-100 text-black dark:bg-gray-700 dark:text-white hover:bg-red-200 dark:hover:bg-gray-600 active:bg-red-300 dark:active:bg-gray-500 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-red-200 dark:focus-visible:ring-gray-600"
+                                                >
+                                                    {t('users.send')}
+                                                </Button>
                                             </div>
                                         </div>
                                     </form>
