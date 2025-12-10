@@ -110,10 +110,12 @@ export default function Index({ posts }: Props) {
                                         <p className="text-muted-foreground mb-3">
                                             {post.short_content}
                                         </p>
-                                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                                            <span>{t('welcome.category')} {translateCategory(post.category)}</span>
+                                        <div className="flex items-center gap-4 text-sm text-[#706f6c] dark:text-[#A1A09A]">
+                                            <span className="border border-gray-300 dark:border-gray-600 px-2 py-1 rounded">
+                                                {translateCategory(post.category)}
+                                            </span>
                                             <span>
-                                                {new Date(post.created_at).toLocaleDateString(i18n.language === 'ru' ? 'ru-RU' : 'en-US')}
+                                                {new Date(post.created_at).toLocaleString(i18n.language === 'ru' ? 'ru-RU' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                             </span>
                                         </div>
                                     </div>
