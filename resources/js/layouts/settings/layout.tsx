@@ -48,6 +48,9 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             <Heading
                 title={t('settings.layout.title')}
                 description={t('settings.layout.description')}
+                size="large"
+                weight="bold"
+                style={{ height: '24px', lineHeight: '24px', fontSize: '24px' }}
             />
 
             <div className="flex flex-col lg:flex-row lg:space-x-12">

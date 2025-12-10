@@ -7,6 +7,7 @@ import { create } from '@/routes/posts';
 import { useState } from 'react';
 import { DeletePostDialog } from '@/components/delete-post-dialog';
 import { useTranslation } from 'react-i18next';
+import PageWithSidebar from '@/components/page-with-sidebar';
 
 interface Post {
     id: number;
@@ -60,21 +61,18 @@ export default function Index({ posts }: Props) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Posts" />
 
-            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4 max-w-4xl">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">{t('posts.myPosts')}</h1>
-                        <p className="text-muted-foreground">
-                            {t('posts.managePosts')}
-                        </p>
-                    </div>
+            <PageWithSidebar
+                title={t('posts.myPosts')}
+                description={t('posts.managePosts')}
+                actions={(
                     <Button asChild variant="outline">
                         <Link href="/posts/create">
                             <Plus className="mr-2 h-4 w-4" />
                             {t('posts.createPost')}
                         </Link>
                     </Button>
-                </div>
+                )}
+            >
 
                 {flash?.success && (
                     <div className="rounded-md bg-green-50 p-4 text-green-800">
@@ -157,7 +155,7 @@ export default function Index({ posts }: Props) {
                         postTitle={deleteDialog.post.title}
                     />
                 )}
-            </div>
+            </PageWithSidebar>
         </AppLayout>
     );
 }

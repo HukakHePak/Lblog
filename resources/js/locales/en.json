@@ -10,6 +10,8 @@
     },
     "navigation": {
         "home": "Home",
+        "messages": "Messages",
+        "privateMessages": "Private Messages",
         "myPosts": "My Posts",
         "profile": "Profile",
         "logout": "Logout",
@@ -55,6 +57,11 @@
         "copyright": "© {{year}} Lblog",
         "userGuide": "User Guide",
         "feedback": "Feedback"
+    },
+    "messages": {
+        "inbox": "Inbox",
+        "inboxDescription": "Your conversations",
+        "noMessages": "No messages yet"
     },
     "settings": {
         "profile": {

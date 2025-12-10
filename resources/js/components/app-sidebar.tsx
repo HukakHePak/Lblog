@@ -41,12 +41,22 @@ export function AppSidebar() {
             className: buttonClass,
         },
         {
+            title: t('navigation.messages'),
+            href: '/messages',
+            icon: Mail,
+            isActive: page.url.startsWith('/messages'),
+            className: buttonClass,
+        },
+        {
             title: t('sidebar.settings'),
             href: '/settings/profile',
             icon: Settings,
             isActive: page.url.startsWith('/settings'),
             className: buttonClass,
         },
+    ];
+
+    const footerNavItems: NavItem[] = [
         {
             title: t('sidebar.logout'),
             href: '#',
@@ -57,12 +67,10 @@ export function AppSidebar() {
             variant: 'destructive',
             className: 'text-red-600 dark:text-red-400 !bg-sidebar hover:!bg-sidebar-accent',
         },
-    ];
-
-    const footerNavItems: NavItem[] = [
         {
             title: 'GitHub',
             href: 'https://github.com/HukakHePak',
+            className: 'mt-4',
             icon: Github,
             className: buttonClass,
         },

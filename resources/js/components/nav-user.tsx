@@ -6,7 +6,6 @@ import {
 import { UserInfo } from '@/components/user-info';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { edit } from '@/routes/profile';
 import { useAppearance } from '@/hooks/use-appearance';
 
 export function NavUser() {
@@ -15,13 +14,13 @@ export function NavUser() {
 
     return (
         <SidebarMenu>
-            <SidebarMenuItem key={appearance}>
+                <SidebarMenuItem key={appearance}>
                 <SidebarMenuButton
                     size="lg"
                     asChild
                     className="!bg-sidebar hover:!bg-sidebar-accent"
                 >
-                    <Link href={edit()} prefetch>
+                    <Link href={`/users/${auth.user?.id}`} prefetch>
                         <UserInfo user={auth.user} />
                     </Link>
                 </SidebarMenuButton>

@@ -10,6 +10,8 @@
     },
     "navigation": {
         "home": "Главная",
+        "messages": "Сообщения",
+        "privateMessages": "Личные сообщения",
         "myPosts": "Мои посты",
         "profile": "Профиль",
         "logout": "Выйти",
@@ -55,6 +57,11 @@
         "copyright": "© {{year}} Lblog",
         "userGuide": "Руководство пользователя",
         "feedback": "Обратная связь"
+    },
+    "messages": {
+        "inbox": "Входящие",
+        "inboxDescription": "Ваши переписки",
+        "noMessages": "Пока нет сообщений"
     },
     "settings": {
         "profile": {
