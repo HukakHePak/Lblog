@@ -50,7 +50,8 @@
         "cancel": "Cancel",
         "save": "Save",
         "add_comment": "Add comment",
-        "write_comment": "Write a comment"
+        "write_comment": "Write a comment",
+        "comment_modal_description": "Write your comment and press Send"
     },
     "comments": {
         "title": "Comments"

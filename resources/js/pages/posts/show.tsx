@@ -252,7 +252,11 @@ export default function Show({ post, backUrl, backText, likes: likesProp, dislik
                                 <button
                                     onClick={() => {
                                         const el = document.getElementById('comments');
-                                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                                        if (el) {
+                                            el.scrollIntoView({ behavior: 'smooth' });
+                                            return;
+                                        }
+                                        router.visit(`/posts/${post.id}/comments`);
                                     }}
                                     className="inline-flex items-center gap-2 border border-gray-300 dark:border-gray-600 px-3 py-1 rounded hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-400 transition-colors cursor-pointer"
                                     aria-label={t('posts.comments')}

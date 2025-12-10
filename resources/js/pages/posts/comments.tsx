@@ -7,7 +7,7 @@ import PostVoteControls from '@/components/post-vote-controls';
 import { useTranslation } from 'react-i18next';
 import BackButton from '@/components/back-button';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import AvatarWithName from '@/components/avatar-with-name';
 
@@ -37,6 +37,26 @@ export default function CommentsPage() {
     });
   }
 
+  // Merge any persisted comment counts from localStorage on mount
+  React.useEffect(() => {
+    try {
+      const merged = (localComments || []).map((c: any) => {
+        const key = `comment_counts_${c.id}`;
+        const s = localStorage.getItem(key);
+        if (s) {
+          const data = JSON.parse(s);
+          return { ...c, likes: data.likes ?? c.likes, dislikes: data.dislikes ?? c.dislikes, yourVote: data.yourVote ?? c.yourVote };
+        }
+        return c;
+      });
+      setLocalComments(merged);
+    } catch (e) {
+      // ignore
+    }
+    // run only once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function submitComment(e: React.FormEvent) {
     e.preventDefault();
     fetch(`/posts/${post.id}/comments`, {
@@ -50,33 +70,128 @@ export default function CommentsPage() {
     })
       .then((r) => r.json())
       .then((data) => {
-        setLocalComments([data.comment, ...localComments]);
-        setBody('');
-        setIsDialogOpen(false);
+        // server may return `{ comment: {...} }` or the comment object directly
+        const comment = data?.comment ?? data;
+        // use functional update to avoid stale closure and update shared counts
+        setLocalComments((prev) => {
+          const next = [comment, ...prev];
+          try {
+            const key = `post_counts_${post.id}`;
+            const raw = localStorage.getItem(key);
+            let parsed: any = null;
+            if (raw) parsed = JSON.parse(raw);
+            const newComments = next.length;
+            const toSave = { ...(parsed || {}), comments: newComments };
+            localStorage.setItem(key, JSON.stringify(toSave));
+            try { window.dispatchEvent(new CustomEvent('post_counts_updated', { detail: { postId: post.id, comments: newComments } })); } catch (e) {}
+          } catch (e) {
+            // ignore
+          }
+
+          setBody('');
+          setIsDialogOpen(false);
+          return next;
+        });
       });
   }
 
-  function voteComment(commentId: number, value: number) {
-    fetch(`/comments/${commentId}/vote`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-      },
-      credentials: 'include',
-      body: JSON.stringify({ value }),
-    }).then(() => router.reload());
+  async function voteComment(commentId: number, value: number) {
+    // optimistic update
+    setLocalComments((prev) => prev.map((c) => {
+      if (c.id !== commentId) return c;
+      const prevYour = c.yourVote ?? null;
+      let likes = Number(c.likes ?? 0);
+      let dislikes = Number(c.dislikes ?? 0);
+      if (prevYour === value) {
+        // no-op here
+      } else {
+        if (prevYour === 1) likes = Math.max(0, likes - 1);
+        if (prevYour === -1) dislikes = Math.max(0, dislikes - 1);
+        if (value === 1) likes = likes + 1;
+        if (value === -1) dislikes = dislikes + 1;
+      }
+      return { ...c, likes, dislikes, yourVote: value };
+    }));
+
+    // persist optimistic counts to localStorage so navigation retains them
+    try {
+      const prev = localComments.find((c: any) => c.id === commentId) || {};
+      const prevYour = prev.yourVote ?? null;
+      let newLikes = Number(prev.likes ?? 0);
+      let newDislikes = Number(prev.dislikes ?? 0);
+      if (prevYour === value) {
+        // no-op
+      } else {
+        if (prevYour === 1) newLikes = Math.max(0, newLikes - 1);
+        if (prevYour === -1) newDislikes = Math.max(0, newDislikes - 1);
+        if (value === 1) newLikes = newLikes + 1;
+        if (value === -1) newDislikes = newDislikes + 1;
+      }
+      try { localStorage.setItem(`comment_counts_${commentId}`, JSON.stringify({ likes: newLikes, dislikes: newDislikes, yourVote: value })); } catch (e) {}
+      try { window.dispatchEvent(new CustomEvent('comment_counts_updated', { detail: { commentId, likes: newLikes, dislikes: newDislikes, yourVote: value } })); } catch (e) {}
+    } catch (e) {}
+
+    try {
+      const res = await fetch(`/comments/${commentId}/vote`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ value }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      setLocalComments((prev) => prev.map((c) => c.id === commentId ? { ...c, likes: data.likes, dislikes: data.dislikes, yourVote: data.yourVote } : c));
+      try { localStorage.setItem(`comment_counts_${commentId}`, JSON.stringify({ likes: data.likes, dislikes: data.dislikes, yourVote: data.yourVote })); } catch (e) {}
+      try { window.dispatchEvent(new CustomEvent('comment_counts_updated', { detail: { commentId, likes: data.likes, dislikes: data.dislikes, yourVote: data.yourVote } })); } catch (e) {}
+    } catch (e) {
+      // ignore - could revert optimistic update
+    }
   }
 
-  function removeCommentVote(commentId: number) {
-    fetch(`/comments/${commentId}/vote`, {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-      },
-      credentials: 'include',
-    }).then(() => router.reload());
+  async function removeCommentVote(commentId: number) {
+    // optimistic remove
+    setLocalComments((prev) => prev.map((c) => {
+      if (c.id !== commentId) return c;
+      const prevYour = c.yourVote ?? null;
+      let likes = Number(c.likes ?? 0);
+      let dislikes = Number(c.dislikes ?? 0);
+      if (prevYour === 1) likes = Math.max(0, likes - 1);
+      if (prevYour === -1) dislikes = Math.max(0, dislikes - 1);
+      return { ...c, likes, dislikes, yourVote: null };
+    }));
+
+    // persist optimistic remove
+    try {
+      const prev = localComments.find((c: any) => c.id === commentId) || {};
+      const prevYour = prev.yourVote ?? null;
+      let newLikes = Number(prev.likes ?? 0);
+      let newDislikes = Number(prev.dislikes ?? 0);
+      if (prevYour === 1) newLikes = Math.max(0, newLikes - 1);
+      if (prevYour === -1) newDislikes = Math.max(0, newDislikes - 1);
+      try { localStorage.setItem(`comment_counts_${commentId}`, JSON.stringify({ likes: newLikes, dislikes: newDislikes, yourVote: null })); } catch (e) {}
+      try { window.dispatchEvent(new CustomEvent('comment_counts_updated', { detail: { commentId, likes: newLikes, dislikes: newDislikes, yourVote: null } })); } catch (e) {}
+    } catch (e) {}
+
+    try {
+      const res = await fetch(`/comments/${commentId}/vote`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+        },
+        credentials: 'include',
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      setLocalComments((prev) => prev.map((c) => c.id === commentId ? { ...c, likes: data.likes, dislikes: data.dislikes, yourVote: null } : c));
+      try { localStorage.setItem(`comment_counts_${commentId}`, JSON.stringify({ likes: data.likes, dislikes: data.dislikes, yourVote: null })); } catch (e) {}
+      try { window.dispatchEvent(new CustomEvent('comment_counts_updated', { detail: { commentId, likes: data.likes, dislikes: data.dislikes, yourVote: null } })); } catch (e) {}
+    } catch (e) {
+      // ignore
+    }
   }
 
   return (
@@ -102,9 +217,10 @@ export default function CommentsPage() {
                     <Button variant="outline"><Pen className="h-4 w-4 mr-2" />{t('posts.add_comment', 'Добавить комментарий')}</Button>
                   </DialogTrigger>
                   <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>{t('posts.write_comment', 'Написать комментарий')}</DialogTitle>
-                    </DialogHeader>
+                                        <DialogHeader>
+                                            <DialogTitle>{t('posts.write_comment', 'Написать комментарий')}</DialogTitle>
+                                            <DialogDescription className="mt-1">{t('posts.comment_modal_description', 'Напишите ваш комментарий и нажмите Отправить')}</DialogDescription>
+                                          </DialogHeader>
                     <form onSubmit={submitComment} className="space-y-4">
                       <div>
                         <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={6} required />

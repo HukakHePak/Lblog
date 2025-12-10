@@ -39,6 +39,7 @@ export default function PostCard({ post, from = 'home', showAuthor = true }: Pos
 
   const [likes, setLikes] = useState<number>(initialLikes);
   const [dislikes, setDislikes] = useState<number>(initialDislikes);
+  const [commentsCountState, setCommentsCount] = useState<number>(commentsCount);
 
   useEffect(() => {
     try {
@@ -48,6 +49,9 @@ export default function PostCard({ post, from = 'home', showAuthor = true }: Pos
         if (parsed && typeof parsed.likes === 'number' && typeof parsed.dislikes === 'number') {
           setLikes(parsed.likes);
           setDislikes(parsed.dislikes);
+        }
+        if (parsed && typeof parsed.comments === 'number') {
+          setCommentsCount(parsed.comments);
         }
       }
     } catch (e) {
@@ -61,10 +65,11 @@ export default function PostCard({ post, from = 'home', showAuthor = true }: Pos
       try {
         const ev = e as CustomEvent;
         if (!ev?.detail) return;
-        const d = ev.detail as { postId?: number; likes?: number; dislikes?: number; yourVote?: number | null };
+        const d = ev.detail as { postId?: number; likes?: number; dislikes?: number; yourVote?: number | null; comments?: number };
         if (d.postId !== post.id) return;
         if (typeof d.likes === 'number') setLikes(d.likes);
         if (typeof d.dislikes === 'number') setDislikes(d.dislikes);
+        if (typeof d.comments === 'number') setCommentsCount(d.comments);
       } catch (err) {
         // ignore
       }
@@ -87,7 +92,8 @@ export default function PostCard({ post, from = 'home', showAuthor = true }: Pos
         const data = await res.json();
         if (typeof data.likes === 'number') setLikes(data.likes);
         if (typeof data.dislikes === 'number') setDislikes(data.dislikes);
-        try { localStorage.setItem(`post_counts_${post.id}`, JSON.stringify({ likes: data.likes, dislikes: data.dislikes, yourVote: data.yourVote ?? null })); } catch (e) {}
+        if (typeof data.comments === 'number') setCommentsCount(data.comments);
+        try { localStorage.setItem(`post_counts_${post.id}`, JSON.stringify({ likes: data.likes, dislikes: data.dislikes, yourVote: data.yourVote ?? null, comments: data.comments ?? undefined })); } catch (e) {}
       } catch (e) {
         // ignore
       }
@@ -138,7 +144,7 @@ export default function PostCard({ post, from = 'home', showAuthor = true }: Pos
               aria-label={t('posts.comments')}
             >
               <MessageSquare className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-              <span className="text-sm text-[#6b6b68] dark:text-[#A3A29C]">{commentsCount}</span>
+              <span className="text-sm text-[#6b6b68] dark:text-[#A3A29C]">{commentsCountState}</span>
             </button>
 
             <PostRating likes={likes} dislikes={dislikes} />
