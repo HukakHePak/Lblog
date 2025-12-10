@@ -8,6 +8,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,13 +30,41 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        // Fill basic validated fields
+        $user->fill($request->validated());
+
+        // Handle avatar upload
+        if ($request->hasFile('avatar')) {
+            $path = $request->file('avatar')->store('avatars', 'public');
+            // delete previous avatar if it exists in public disk
+            if ($user->avatar) {
+                $prev = preg_replace('#^/storage/#', '', $user->avatar);
+                if (Storage::disk('public')->exists($prev)) {
+                    Storage::disk('public')->delete($prev);
+                }
+            }
+            $user->avatar = Storage::url($path);
         }
 
-        $request->user()->save();
+        // Handle cover upload
+        if ($request->hasFile('cover')) {
+            $path = $request->file('cover')->store('covers', 'public');
+            if ($user->cover) {
+                $prev = preg_replace('#^/storage/#', '', $user->cover);
+                if (Storage::disk('public')->exists($prev)) {
+                    Storage::disk('public')->delete($prev);
+                }
+            }
+            $user->cover = Storage::url($path);
+        }
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
 
         return to_route('profile.edit');
     }
