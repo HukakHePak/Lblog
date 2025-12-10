@@ -48,7 +48,22 @@
         "confirmDelete": "Confirm Delete",
         "deleteMessage": "Are you sure you want to delete the post \"{{title}}\"? This action cannot be undone.",
         "cancel": "Cancel",
-        "save": "Save"
+        "save": "Save",
+        "add_comment": "Add comment",
+        "write_comment": "Write a comment"
+    },
+    "comments": {
+        "title": "Comments"
+    },
+    "reports": {
+        "title": "Report",
+        "report": "Report"
+    },
+    "common": {
+        "back": "Back",
+        "cancel": "Cancel",
+        "send": "Send",
+        "close": "Close"
     },
     "sidebar": {
         "platform": "Platform",

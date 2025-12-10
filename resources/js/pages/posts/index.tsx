@@ -125,7 +125,7 @@ export default function Index({ posts }: Props) {
                                                         const commentsCount = Number((post as any).comments_count ?? (post as any).comments?.length ?? 0);
                                                         return (
                                                             <button
-                                                                onClick={(e) => { e.stopPropagation(); router.visit(`/posts/${post.id}#comments`); }}
+                                                                onClick={(e) => { e.stopPropagation(); router.visit(`/posts/${post.id}/comments`); }}
                                                                 className="inline-flex items-center gap-2 border border-gray-300 dark:border-gray-600 px-3 py-1 rounded hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-400 transition-colors cursor-pointer"
                                                                 aria-label={t('posts.comments')}
                                                             >

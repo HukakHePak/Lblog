@@ -4,7 +4,8 @@ import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { goBack } from '@/lib/navigation';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ThumbsUp, ThumbsDown, MessageSquare } from 'lucide-react';
+import { ArrowLeft, MessageSquare } from 'lucide-react';
+import PostVoteControls from '@/components/post-vote-controls';
 import { router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
@@ -216,15 +217,16 @@ export default function Show({ post, backUrl, backText, likes: likesProp, dislik
                                 {t('users.back')}
                             </Button>
 
-                            <h1 className="text-3xl font-bold text-[#1b1b18] dark:text-[#EDEDEC] mb-4">{post.title}</h1>
+                            <h1 className="text-3xl font-bold text-[#1b1b18] dark:text-[#EDEDEC] mb-2">{post.title}</h1>
 
-                            <Link href={`/users/${post.user.id}`} className="inline-flex items-center gap-2 text-sm text-[#706f6c] dark:text-[#A1A09A] mb-6 px-2 py-1 hover:bg-gray-50 dark:hover:bg-gray-800 rounded transition-colors cursor-pointer w-fit">
-                                <Avatar className="h-8 w-8">
+                            <Link href={`/users/${post.user.id}`} className="inline-flex items-center gap-3 text-sm text-[#706f6c] dark:text-[#A1A09A] hover:bg-gray-50 dark:hover:bg-gray-800 rounded transition-colors cursor-pointer w-fit">
+                                <Avatar className="h-12 w-12">
                                     <AvatarImage src={post.user.avatar} alt={post.user.name} />
                                     <AvatarFallback>{post.user.name.charAt(0).toUpperCase()}</AvatarFallback>
                                 </Avatar>
                                 {post.user.name}{auth?.user && post.user.id === auth.user.id ? ` ${t('users.me')}` : ''}
                             </Link>
+                            
                         </div>
 
                         <div className="prose prose-lg dark:prose-invert max-w-none">
@@ -236,25 +238,15 @@ export default function Show({ post, backUrl, backText, likes: likesProp, dislik
                                 <span className="text-sm text-[#706f6c] dark:text-[#A1A09A] border border-gray-300 dark:border-gray-600 px-2 py-1 rounded">{translateCategory(post.category)}</span>
 
                                 <div className="flex items-center gap-3">
-                                    <button
-                                        onClick={() => { if (!canVotePost) return; yourVote === 1 ? removePostVote() : sendPostVote(1); }}
-                                        className={`inline-flex items-center gap-1 rounded p-1 transition-transform active:scale-90 duration-100 ${yourVote === 1 ? 'text-green-500 dark:text-green-300' : 'text-gray-400 dark:text-gray-500 hover:text-green-500 dark:hover:text-green-300'} ${!canVotePost ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                        aria-label={t('posts.like')}
+                                    <PostVoteControls
+                                        likes={likes}
+                                        dislikes={dislikes}
+                                        yourVote={yourVote}
                                         disabled={!canVotePost}
-                                    >
-                                        <ThumbsUp className="h-4 w-4" />
-                                    </button>
-
-                                    <span className={`text-sm ${rating > 0 ? 'text-green-400 dark:text-green-300' : rating < 0 ? 'text-red-500 dark:text-red-400' : 'text-[#6b6b68] dark:text-[#A3A29C]'}`}>{rating}</span>
-
-                                    <button
-                                        onClick={() => { if (!canVotePost) return; yourVote === -1 ? removePostVote() : sendPostVote(-1); }}
-                                        className={`inline-flex items-center gap-1 rounded p-1 transition-transform active:scale-90 duration-100 ${yourVote === -1 ? 'text-red-500 dark:text-red-300' : 'text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-300'} ${!canVotePost ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                        aria-label={t('posts.dislike')}
-                                        disabled={!canVotePost}
-                                    >
-                                        <ThumbsDown className="h-4 w-4" />
-                                    </button>
+                                        showCounts={false}
+                                        onVote={(v) => sendPostVote(v)}
+                                        onRemove={() => removePostVote()}
+                                    />
                                 </div>
 
                                 <button

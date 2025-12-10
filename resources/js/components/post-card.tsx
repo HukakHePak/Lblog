@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import AvatarWithName from '@/components/avatar-with-name';
+import PostRating from '@/components/post-rating';
 import { MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAppearance } from '@/hooks/use-appearance';
@@ -114,7 +116,7 @@ export default function PostCard({ post, from = 'home', showAuthor = true }: Pos
       onClick={() => router.visit(`/posts/${post.id}`)}
     >
       <CardHeader>
-        <CardTitle className="text-xl mb-4">{post.title}</CardTitle>
+        <CardTitle className="text-xl">{post.title}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="text-[#1b1b18] dark:text-[#EDEDEC] whitespace-pre-wrap mb-4">
@@ -123,13 +125,7 @@ export default function PostCard({ post, from = 'home', showAuthor = true }: Pos
 
         <div className="flex items-center justify-between text-sm text-[#706f6c] dark:text-[#A3A29C] flex-wrap">
           {showAuthor ? (
-            <a href={`/users/${post.user.id}`} onClick={(e) => e.stopPropagation()} className="flex items-center gap-2 min-w-0 px-2 py-1 hover:bg-gray-50 dark:hover:bg-gray-800 rounded transition-colors cursor-pointer">
-              <Avatar className="h-6 w-6">
-                <AvatarImage src={post.user.avatar ?? undefined} alt={post.user.name} />
-                <AvatarFallback className="text-xs">{post.user.name.charAt(0).toUpperCase()}</AvatarFallback>
-              </Avatar>
-              <span className="truncate">{post.user.name}</span>
-            </a>
+            <AvatarWithName user={post.user} href={`/users/${post.user.id}`} />
           ) : <div />}
 
           <div className="flex items-center gap-4 flex-wrap w-full sm:w-auto mt-2 sm:mt-0">
@@ -137,7 +133,7 @@ export default function PostCard({ post, from = 'home', showAuthor = true }: Pos
             <span className="border border-gray-300 dark:border-gray-600 px-3 py-1 rounded">{translateCategory(post.category)}</span>
 
             <button
-              onClick={(e) => { e.stopPropagation(); router.visit(`/posts/${post.id}#comments`); }}
+              onClick={(e) => { e.stopPropagation(); router.visit(`/posts/${post.id}/comments`); }}
               className="inline-flex items-center gap-2 border border-gray-300 dark:border-gray-600 px-3 py-1 rounded hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-400 transition-colors cursor-pointer"
               aria-label={t('posts.comments')}
             >
@@ -145,7 +141,7 @@ export default function PostCard({ post, from = 'home', showAuthor = true }: Pos
               <span className="text-sm text-[#6b6b68] dark:text-[#A3A29C]">{commentsCount}</span>
             </button>
 
-            <span className={`text-sm border border-gray-300 dark:border-gray-600 px-3 py-1 rounded ${rating > 0 ? 'text-green-400 dark:text-green-300' : rating < 0 ? 'text-red-500 dark:text-red-400' : 'text-[#6b6b68] dark:text-[#A3A29C]'}`}>{rating}</span>
+            <PostRating likes={likes} dislikes={dislikes} />
           </div>
         </div>
       </CardContent>
