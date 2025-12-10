@@ -8,6 +8,48 @@ import { useState } from 'react';
 import { DeletePostDialog } from '@/components/delete-post-dialog';
 import { useTranslation } from 'react-i18next';
 import PageWithSidebar from '@/components/page-with-sidebar';
+import React from 'react';
+
+function CommentsBadge({ postId, initialCount }: { postId: number; initialCount: number }) {
+    const [count, setCount] = React.useState<number>(initialCount);
+
+    React.useEffect(() => {
+        try {
+            const raw = localStorage.getItem(`post_counts_${postId}`);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed.comments === 'number') setCount(parsed.comments);
+            }
+        } catch (e) {
+            // ignore
+        }
+
+        const handler = (e: Event) => {
+            try {
+                const ev = e as CustomEvent;
+                const d = ev.detail as { postId?: number; comments?: number };
+                if (d?.postId !== postId) return;
+                if (typeof d.comments === 'number') setCount(d.comments);
+            } catch (err) {
+                // ignore
+            }
+        };
+
+        window.addEventListener('post_counts_updated', handler as EventListener);
+        return () => window.removeEventListener('post_counts_updated', handler as EventListener);
+    }, [postId]);
+
+    return (
+        <button
+            onClick={(e) => { e.stopPropagation(); router.visit(`/posts/${postId}/comments`); }}
+            className="inline-flex items-center gap-2 border border-gray-300 dark:border-gray-600 px-3 py-1 rounded hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-400 transition-colors cursor-pointer"
+            aria-label={"Comments"}
+        >
+            <MessageSquare className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+            <span className="text-sm text-[#6b6b68] dark:text-[#A3A29C]">{count}</span>
+        </button>
+    );
+}
 
 interface Post {
     id: number;
@@ -121,19 +163,7 @@ export default function Index({ posts }: Props) {
                                                     </span>
 
                                                     {/* Comments count (icon + number) */}
-                                                    {(() => {
-                                                        const commentsCount = Number((post as any).comments_count ?? (post as any).comments?.length ?? 0);
-                                                        return (
-                                                            <button
-                                                                onClick={(e) => { e.stopPropagation(); router.visit(`/posts/${post.id}/comments`); }}
-                                                                className="inline-flex items-center gap-2 border border-gray-300 dark:border-gray-600 px-3 py-1 rounded hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-400 transition-colors cursor-pointer"
-                                                                aria-label={t('posts.comments')}
-                                                            >
-                                                                <MessageSquare className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-                                                                <span className="text-sm text-[#6b6b68] dark:text-[#A3A29C]">{commentsCount}</span>
-                                                            </button>
-                                                        );
-                                                    })()}
+                                                    <CommentsBadge postId={post.id} initialCount={Number((post as any).comments_count ?? (post as any).comments?.length ?? 0)} />
 
                                                     {/* Rating value */}
                                                     {(() => {
