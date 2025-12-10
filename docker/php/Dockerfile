@@ -34,6 +34,7 @@ RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html
 
 # copy custom php ini overrides (upload limits, timeouts)
-COPY uploads.ini /usr/local/etc/php/conf.d/uploads.ini
+# uploads.ini lives in the project at docker/php/uploads.ini; copy from that path
+COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 
 CMD ["php-fpm"]
