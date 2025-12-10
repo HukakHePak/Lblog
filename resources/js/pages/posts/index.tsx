@@ -1,5 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem } from '@/types';
+import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, Link, usePage, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Plus, Edit, Trash2 } from 'lucide-react';
@@ -23,7 +23,7 @@ interface Props {
 
 export default function Index({ posts }: Props) {
     const { t, i18n } = useTranslation();
-    const { flash } = usePage().props;
+    const { flash } = usePage<SharedData>().props;
 
     const translateCategory = (category: string) => {
         const categoryMap: Record<string, string> = {

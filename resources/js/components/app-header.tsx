@@ -42,7 +42,7 @@ import { useTranslation } from 'react-i18next';
 const mainNavItems: NavItem[] = [
     {
         title: 'Dashboard',
-        href: dashboard(),
+        href: '/',
         icon: LayoutGrid,
     },
 ];

@@ -50,8 +50,6 @@ export default function TwoFactor({
                     <HeadingSmall
                         title={t('settings.twoFactor.heading.title')}
                         description={t('settings.twoFactor.heading.description')}
-                        title={t('settings.twoFactor.heading.title')}
-                        description={t('settings.twoFactor.heading.description')}
                     />
                     {twoFactorEnabled ? (
                         <div className="flex flex-col items-start justify-start space-y-4">

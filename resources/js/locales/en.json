@@ -229,5 +229,19 @@
             "password": "Password",
             "confirm": "Confirm password"
         }
+    },
+    "users": {
+        "profile": "Profile",
+        "joined": "Joined",
+        "posts": "posts",
+        "sendMessage": "Send Message",
+        "sendMessageTo": "Send Message to",
+        "message": "Message",
+        "typeYourMessage": "Type your message here...",
+        "cancel": "Cancel",
+        "send": "Send",
+        "postsBy": "Posts by",
+        "noPostsYet": "No posts yet.",
+        "readMore": "Read More"
     }
 }

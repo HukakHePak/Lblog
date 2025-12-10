@@ -28,7 +28,6 @@ i18n
             lookupLocalStorage: 'i18nextLng',
             lookupCookie: 'i18nextLng',
             caches: ['localStorage', 'cookie'],
-            checkWhitelist: true,
         },
 
         interpolation: {
@@ -36,7 +35,6 @@ i18n
         },
 
         returnEmptyString: false,
-        returnKeyOnEmptyString: false,
     });
 
 export default i18n;

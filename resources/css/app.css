@@ -145,10 +145,18 @@
 /* Custom themes with background images - removed from body */
 
 /* Anime sidebar styles */
-.anime-light .anime-sidebar, .anime-dark .anime-sidebar {
+.anime-light .anime-sidebar {
     background: none !important;
     background-color: transparent !important;
-    background-image: url('/images/ahegao-light.jpg') !important;
+    background-image: var(--ahegao-light-url) !important;
+    background-repeat: repeat !important;
+    background-size: 500px !important;
+}
+
+.anime-dark .anime-sidebar {
+    background: none !important;
+    background-color: transparent !important;
+    background-image: var(--ahegao-dark-url) !important;
     background-repeat: repeat !important;
     background-size: 500px !important;
 }

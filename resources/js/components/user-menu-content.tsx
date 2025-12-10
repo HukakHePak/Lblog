@@ -3,6 +3,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { UserInfo } from '@/components/user-info';
 import { type User } from '@/types';
+import { useTranslation } from 'react-i18next';
+import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
+import { router } from '@inertiajs/react';
 
 interface UserMenuContentProps {
     user: User;

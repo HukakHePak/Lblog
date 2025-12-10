@@ -1,11 +1,18 @@
 import '../css/app.css';
 import './i18n';
 
+import ahegaoLight from '../images/ahegao-light.jpg';
+import ahegaoDark from '../images/ahegao-dark.jpg';
+
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { initializeTheme } from './hooks/use-appearance';
+
+// Set theme images as CSS variables
+document.documentElement.style.setProperty('--ahegao-light-url', `url(${ahegaoLight})`);
+document.documentElement.style.setProperty('--ahegao-dark-url', `url(${ahegaoDark})`);
 
 const appName = import.meta.env.VITE_APP_NAME || 'Lblog';
 

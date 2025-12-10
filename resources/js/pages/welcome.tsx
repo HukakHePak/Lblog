@@ -34,8 +34,11 @@ export default function Welcome({
     const { appearance } = useAppearance();
 
     const getHeaderBackground = () => {
-        if (appearance === 'anime-light' || appearance === 'anime-dark') {
-            return 'url("/images/ahegao-light.jpg")';
+        if (appearance === 'anime-light') {
+            return 'var(--ahegao-light-url)';
+        }
+        if (appearance === 'anime-dark') {
+            return 'var(--ahegao-dark-url)';
         }
         return 'none';
     };
@@ -68,7 +71,7 @@ export default function Welcome({
                 {/* Header */}
                 <header className={`border-b ${(appearance === 'anime-light' || appearance === 'anime-dark') ? 'bg-white/80 backdrop-blur-sm relative' : 'bg-white dark:bg-[#161615]'}`} style={{ backgroundImage: getHeaderBackground(), backgroundRepeat: 'repeat', backgroundSize: '500px' }}>
                     {(appearance === 'anime-light' || appearance === 'anime-dark') && (
-                        <div className={`absolute inset-0 z-0 ${(appearance === 'dark' || appearance === 'anime-dark') ? 'bg-black/50' : 'bg-white/50'}`}></div>
+                        <div className={`absolute inset-0 z-0 ${appearance === 'anime-dark' ? 'bg-black/50' : 'bg-white/50'}`}></div>
                     )}
                     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
                         <div className="flex h-16 items-center justify-between">
@@ -174,7 +177,7 @@ export default function Welcome({
                                             </div>
                                             <div className="flex items-center justify-between text-sm text-[#706f6c] dark:text-[#A1A09A]">
                                                 <span>
-                                                    {t('welcome.author')} {post.user.name}
+                                                    {t('welcome.author')} <Link href={`/users/${post.user.id}`} className="hover:underline">{post.user.name}</Link>
                                                 </span>
                                                 <div className="flex items-center gap-4">
                                                     <span className="border border-gray-300 dark:border-gray-600 px-2 py-1 rounded">

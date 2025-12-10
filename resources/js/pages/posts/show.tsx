@@ -31,8 +31,11 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
     const { appearance } = useAppearance();
 
     const getHeaderBackground = () => {
-        if (appearance === 'anime-light' || appearance === 'anime-dark') {
-            return 'url("/images/ahegao-light.jpg")';
+        if (appearance === 'anime-light') {
+            return 'var(--ahegao-light-url)';
+        }
+        if (appearance === 'anime-dark') {
+            return 'var(--ahegao-dark-url)';
         }
         return 'none';
     };
@@ -60,7 +63,7 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
                 {/* Header */}
                 <header className={`border-b bg-white/80 backdrop-blur-sm dark:bg-[#161615]/80 ${(appearance === 'anime-light' || appearance === 'anime-dark') ? 'relative' : ''}`} style={{ backgroundImage: getHeaderBackground(), backgroundRepeat: 'repeat', backgroundSize: '500px' }}>
                     {(appearance === 'anime-light' || appearance === 'anime-dark') && (
-                        <div className={`absolute inset-0 z-0 ${(appearance === 'dark' || appearance === 'anime-dark') ? 'bg-black/50' : 'bg-white/50'}`}></div>
+                        <div className={`absolute inset-0 z-0 ${appearance === 'anime-dark' ? 'bg-black/50' : 'bg-white/50'}`}></div>
                     )}
                     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
                         <div className="flex h-16 items-center justify-between">
@@ -135,7 +138,7 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
                             </h1>
 
                             <p className="text-sm text-[#706f6c] dark:text-[#A1A09A] mb-6">
-                                {t('welcome.author')} {post.user.name}
+                                {t('welcome.author')} <Link href={`/users/${post.user.id}`} className="hover:underline">{post.user.name}</Link>
                             </p>
                         </div>
 
