@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
-import { LanguageInitializer } from '@/components/language-switcher';
 import { useAppearance } from '@/hooks/use-appearance';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
@@ -55,7 +54,6 @@ export default function Show({ post, backUrl, backText }: ShowProps) {
 
     return (
         <>
-            <LanguageInitializer />
             <Head title={post.title}>
                 <link rel="preconnect" href="https://fonts.bunny.net" />
                 <link

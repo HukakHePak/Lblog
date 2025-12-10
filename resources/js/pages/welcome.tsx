@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { router } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
-import { LanguageInitializer } from '@/components/language-switcher';
 import { useAppearance } from '@/hooks/use-appearance';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PublicLayout } from '@/layouts/public-layout';
@@ -61,7 +60,6 @@ export default function Welcome({
 
     return (
         <>
-            <LanguageInitializer />
             <Head title="Welcome">
                 <link rel="preconnect" href="https://fonts.bunny.net" />
                 <link

@@ -59,12 +59,12 @@ export function PublicHeader({ navType = 'welcome' }: PublicHeaderProps) {
             <>
                 <Button variant="outline" asChild>
                     <Link href="/dashboard">
-                        {t('navigation.dashboard')}
+                        {t('navigation.home')}
                     </Link>
                 </Button>
                 <Button asChild>
                     <Link href="/posts">
-                        {t('navigation.posts')}
+                        {t('navigation.myPosts')}
                     </Link>
                 </Button>
             </>
